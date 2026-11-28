@@ -92,10 +92,11 @@ export async function musicPlayLinks(entryIds: string[]): Promise<Record<string,
   return Object.fromEntries(rows.flatMap((r) => (byPath.get(r.storage_path) ? [[r.entry_id, byPath.get(r.storage_path)!]] : [])));
 }
 
-/** Organiser: every music file for an event (or one session), in running order, ready to zip. */
+/** Organiser: every music file for an event (or one session, or one day), in running order (item order), ready to zip. */
 export async function musicDownloadList(
   eventId: string,
   sessionId: string | null,
+  day: string | null = null,
 ): Promise<Result<{ files: { name: string; url: string }[]; missing: number }>> {
   await requireUser();
   const supabase = await createSupabase();
@@ -109,6 +110,13 @@ export async function musicDownloadList(
     .eq("status", "entered")
     .order("position");
   if (sessionId) query = query.eq("sections.session_id", sessionId);
+  else if (day) {
+    // Every session on that date (e.g. Saturday Morning and Saturday Afternoon).
+    const { data: daySessions } = await supabase.from("event_sessions").select("id").eq("event_id", eventId).eq("session_date", day);
+    const ids = (daySessions ?? []).map((s) => s.id);
+    if (ids.length === 0) return { ok: true, files: [], missing: 0 };
+    query = query.in("sections.session_id", ids);
+  }
   const { data: entries, error } = await query;
   if (error) return { ok: false, error: "We couldn't load the music list. Please try again." };
 

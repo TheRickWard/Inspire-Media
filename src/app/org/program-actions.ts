@@ -132,7 +132,7 @@ const sectionSchema = z.object({
   max_age: optionalWhole("Maximum age"),
   min_dancers: optionalWhole("Minimum dancers"),
   max_dancers: optionalWhole("Maximum dancers"),
-  code: text(20).min(1, "Please enter a section number."),
+  code: text(20).transform((v) => v || null),
   name: text(200).min(1, "Please enter the section name."),
   session_id: z.string().transform((v) => (v === "" ? null : v)).pipe(z.uuid().nullable()),
   genre: text(100),
@@ -177,7 +177,7 @@ export async function createSection(eventId: string, _prev: FormState, formData:
   const { error } = await supabase.from("sections").insert({ ...r.values, event_id: eventId, position: (last?.position ?? 0) + 1 });
   if (error) return fail(friendlyDbError(error.message));
   refresh();
-  return done(`Section ${r.values.code} added.`);
+  return done(r.values.code ? `Section ${r.values.code} added.` : `Section "${r.values.name}" added.`);
 }
 
 export async function updateSection(sectionId: string, _prev: FormState, formData: FormData): Promise<FormState> {

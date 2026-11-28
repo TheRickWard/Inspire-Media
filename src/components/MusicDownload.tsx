@@ -4,14 +4,14 @@ import { useState } from "react";
 import { musicDownloadList } from "@/app/music/actions";
 import { buildZip } from "@/lib/zip";
 
-/** Organiser: download an event's (or one session's) music as one zip, in running order. */
-export function MusicDownload({ eventId, sessionId, label, zipName, className }: { eventId: string; sessionId: string | null; label: string; zipName: string; className: string }) {
+/** Organiser: download an event's (or one day's, or one session's) music as one zip, in running order. */
+export function MusicDownload({ eventId, sessionId, day = null, label, zipName, className }: { eventId: string; sessionId: string | null; day?: string | null; label: string; zipName: string; className: string }) {
   const [status, setStatus] = useState<{ kind: "busy" | "ok" | "error"; text: string } | null>(null);
 
   async function download() {
     setStatus({ kind: "busy", text: "Getting the list…" });
     try {
-      const list = await musicDownloadList(eventId, sessionId);
+      const list = await musicDownloadList(eventId, sessionId, day);
       if (!list.ok) throw new Error(list.error);
       if (list.files.length === 0) throw new Error("No music has been uploaded yet.");
 

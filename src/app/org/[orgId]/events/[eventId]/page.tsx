@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { EventFields } from "@/components/EventFields";
 import { EventNav } from "@/components/EventNav";
 import { buttonSecondary, card, h2, link, muted } from "@/components/ui";
-import { setEntriesOverride, setEventStatus, updateEvent } from "@/app/org/actions";
+import { setEntriesOverride, setEventStatus, setSchedulePublic, updateEvent } from "@/app/org/actions";
 import { entriesStatus } from "@/lib/entries";
 import { todayInSydney } from "@/lib/format";
 
@@ -55,6 +55,25 @@ async function EventDetails({ params }: { params: Promise<{ orgId: string; event
             Printable program
           </Link>
         </div>
+      </section>
+
+      <section className={`${card} space-y-3`}>
+        <h2 className={h2}>Program details for competitors</h2>
+        <p className="text-sm">
+          {event.schedule_public ? (
+            <><span className="font-semibold text-emerald-700">Shown.</span> Competitors can see section numbers, sessions (days and times), item numbers and the printable program.</>
+          ) : (
+            <><span className="font-semibold text-slate-700">Hidden.</span> Competitors see each section&apos;s name, ages and fee only, so you can number sections and set days and times after entries close. You always see everything.</>
+          )}
+        </p>
+        <ActionForm
+          action={setSchedulePublic.bind(null, orgId, eventId, !event.schedule_public)}
+          submitLabel={event.schedule_public ? "Hide from competitors" : "Show to competitors"}
+          pendingLabel="Saving…"
+          className=""
+          buttonClassName={buttonSecondary}
+          confirmText={event.schedule_public ? undefined : "Show section numbers, sessions, times and item numbers to competitors now?"}
+        />
       </section>
 
       <section className={`${card} space-y-3`}>

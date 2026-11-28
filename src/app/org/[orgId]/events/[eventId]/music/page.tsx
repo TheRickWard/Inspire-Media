@@ -5,7 +5,7 @@ import { EventNav } from "@/components/EventNav";
 import { MusicUpload } from "@/components/MusicUpload";
 import { MusicDownload } from "@/components/MusicDownload";
 import { musicPlayLinks } from "@/app/music/actions";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatDayName, sectionLabel } from "@/lib/format";
 import { formatFileSize } from "@/lib/music";
 import { button, buttonSmall, card, h2, link, muted } from "@/components/ui";
 
@@ -44,6 +44,7 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
     contactEmails([...new Set(missing.flatMap((r) => (r.entered_by ? [r.entered_by] : [])))]),
   ]);
   const sessionsWithMusic = (sessions ?? []).filter((s) => withMusic.some((r) => r.sections?.session_id === s.id));
+  const daysWithMusic = [...new Set(sessionsWithMusic.flatMap((s) => (s.session_date ? [s.session_date] : [])))].sort();
 
   return (
     <div className="space-y-6">
@@ -61,6 +62,24 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
           One zip file, in running order. Files are named competitor, section, then music title (if there is one), with the running-order number first so they sort like the program: <span className="font-mono text-xs">003 - Jane Jones - Junior Jazz Solo - Shake It Off.mp3</span>. Large events can take a few minutes; keep this page open until it saves.
         </p>
         <MusicDownload eventId={eventId} sessionId={null} label="Download all music" zipName={zipName(event.name, "")} className={button} />
+        {daysWithMusic.length > 1 && (
+          <div className="space-y-2 border-t border-slate-100 pt-3">
+            <p className={muted}>Or one day at a time (every session that day, in item order):</p>
+            <div className="flex flex-wrap gap-2">
+              {daysWithMusic.map((d) => (
+                <MusicDownload
+                  key={d}
+                  eventId={eventId}
+                  sessionId={null}
+                  day={d}
+                  label={formatDayName(d)}
+                  zipName={zipName(event.name, formatDayName(d))}
+                  className={buttonSmall}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {sessionsWithMusic.length > 1 && (
           <div className="space-y-2 border-t border-slate-100 pt-3">
             <p className={muted}>Or one session at a time:</p>
@@ -97,7 +116,7 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
                 <p className="font-semibold">{r.item_number ?? <span className="font-normal text-slate-400">No number</span>}</p>
                 <div>
                   <p className="font-medium">{r.performer_name}{r.studio_name && r.studio_name !== r.performer_name ? <span className="font-normal text-slate-600"> · {r.studio_name}</span> : null}</p>
-                  <p className="text-slate-600">{r.sections ? `${r.sections.code} – ${r.sections.name}` : ""}</p>
+                  <p className="text-slate-600">{r.sections ? sectionLabel(r.sections) : ""}</p>
                 </div>
                 <div className="min-w-0 space-y-1">
                   {r.entry_music ? (

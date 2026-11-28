@@ -1,3 +1,4 @@
+import { sectionLabel } from "@/lib/format";
 import Link from "next/link";
 import { Suspense } from "react";
 import { loadManagedEvent } from "@/lib/access";
@@ -78,7 +79,7 @@ async function Program({ params }: { params: Promise<{ orgId: string; eventId: s
             <div className="sm:col-span-2">
               <label htmlFor="section_id" className={label}>Section</label>
               <select id="section_id" name="section_id" required className={input}>
-                {(sections ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} – {s.name}</option>)}
+                {(sections ?? []).map((s) => <option key={s.id} value={s.id}>{sectionLabel(s)}</option>)}
               </select>
             </div>
             <div>
@@ -106,7 +107,7 @@ async function Program({ params }: { params: Promise<{ orgId: string; eventId: s
         return (
           <section key={s.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2">
-              <h3 className="font-semibold">Section {s.code} – {s.name}</h3>
+              <h3 className="font-semibold">{sectionLabel(s, { prefix: true })}</h3>
               <span className={muted}>{s.event_sessions?.name ? `${s.event_sessions.name} · ` : ""}{items.length} items</span>
             </div>
             {items.length === 0 ? (

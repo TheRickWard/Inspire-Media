@@ -29,6 +29,11 @@
 - [x] Downloadable reports (Reports tab: entries, studios, payments as CSV; summary by section and studio)
 - [x] Printable program (by session and section; public once published, organisers can print drafts)
 
+### Program changes (29 Nov)
+- [x] Section numbers optional; hide numbers, sessions, times and item numbers from competitors until the organiser shows them
+- [x] Music download by day, in item order
+- [ ] Rick to run `20261129010000_hide_schedule.sql` in the Supabase SQL Editor
+
 ### Venue tools
 - [x] Music playback (sound desk), offline: installable web app at /player (see Done)
 - [ ] Rick: try the Sound Desk player on the sound-desk Windows laptop and on an iPad (install it, load a music zip, then turn Wi-Fi off and play)

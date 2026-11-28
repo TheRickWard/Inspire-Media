@@ -1,3 +1,4 @@
+import { sectionLabel } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ async function EditEntry({ params }: { params: Promise<{ orgId: string; eventId:
           <div>
             <label htmlFor="section_id" className={label}>Section</label>
             <select id="section_id" name="section_id" defaultValue={entry.section_id} className={input}>
-              {(sections ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} – {s.name}</option>)}
+              {(sections ?? []).map((s) => <option key={s.id} value={s.id}>{sectionLabel(s)}</option>)}
             </select>
           </div>
           <div>

@@ -7,14 +7,14 @@ export type ProgramEntry = {
   status: string;
   position: number;
   sections: {
-    code: string;
+    code: string | null;
     name: string;
     position: number;
     event_sessions: { id: string; name: string; session_date: string | null; starts_at: string | null; position: number } | null;
   } | null;
 };
 
-export type ProgramSection = { code: string; name: string; entries: ProgramEntry[] };
+export type ProgramSection = { code: string | null; name: string; entries: ProgramEntry[] };
 export type ProgramSession = { key: string; name: string; date: string | null; startsAt: string | null; sections: ProgramSection[] };
 
 /**
@@ -36,7 +36,7 @@ export function groupProgram(entries: ProgramEntry[]): ProgramSession[] {
       order.set(key, s ? s.position : Number.MAX_SAFE_INTEGER);
     }
     const last = session.sections.at(-1);
-    if (last && last.code === e.sections!.code) last.entries.push(e);
+    if (last && last.code === e.sections!.code && last.name === e.sections!.name) last.entries.push(e);
     else session.sections.push({ code: e.sections!.code, name: e.sections!.name, entries: [e] });
   }
   return [...sessions.values()].sort((a, b) => order.get(a.key)! - order.get(b.key)!);

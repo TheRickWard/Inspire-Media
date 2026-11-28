@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { CritiqueUpload } from "@/components/CritiqueUpload";
 import { CritiqueBulkUpload } from "@/components/CritiqueBulkUpload";
 import { critiqueLinks, deleteCritique, setCritiqueRelease } from "@/app/critiques/actions";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, sectionLabel } from "@/lib/format";
 import { button, buttonSecondary, buttonSmall, card, h2, link, muted } from "@/components/ui";
 
 async function Critiques({ params }: { params: Promise<{ orgId: string; eventId: string }> }) {
@@ -108,7 +108,7 @@ async function Critiques({ params }: { params: Promise<{ orgId: string; eventId:
                   <p className="font-semibold">{r.item_number ?? <span className="font-normal text-slate-400">No number</span>}</p>
                   <div>
                     <p className="font-medium">{r.performer_name}{r.studio_name && r.studio_name !== r.performer_name ? <span className="font-normal text-slate-600"> · {r.studio_name}</span> : null}</p>
-                    <p className="text-slate-600">{r.sections ? `${r.sections.code} – ${r.sections.name}` : ""}</p>
+                    <p className="text-slate-600">{r.sections ? sectionLabel(r.sections) : ""}</p>
                   </div>
                   <div className="min-w-0 space-y-2">
                     {list.length === 0 && <p className="text-xs font-medium text-amber-700">No critique yet</p>}

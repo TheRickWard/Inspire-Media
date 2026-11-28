@@ -102,11 +102,12 @@ export function sectionTotals(rows: ReportData["rows"]) {
   const map = new Map<string, { code: string; name: string; session: string; position: number; entries: number; music: number; critiques: number }>();
   for (const r of rows) {
     if (r.scratched) continue;
-    const t = map.get(r.sectionCode) ?? { code: r.sectionCode, name: r.sectionName, session: r.session, position: r.sectionPosition, entries: 0, music: 0, critiques: 0 };
+    const key = `${r.sectionCode}|${r.sectionName}`;
+    const t = map.get(key) ?? { code: r.sectionCode, name: r.sectionName, session: r.session, position: r.sectionPosition, entries: 0, music: 0, critiques: 0 };
     t.entries += 1;
     if (r.music) t.music += 1;
     if (r.critiques > 0) t.critiques += 1;
-    map.set(r.sectionCode, t);
+    map.set(key, t);
   }
   return [...map.values()];
 }

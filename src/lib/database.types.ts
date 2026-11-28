@@ -187,14 +187,14 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "age_as_at": string | null,"contact_email": string,"contact_phone": string,"created_at": string,"critiques_released_at": string | null,"description": string,"ends_on": string,"entries_close_on": string | null,"entries_open_on": string | null,"entries_override": string,"id": string,"music_due_on": string | null,"name": string,"organisation_id": string,"starts_on": string,"status": Database["public"]['Enums']["event_status"],"venue_address": string,"venue_name": string
+                    "age_as_at": string | null,"contact_email": string,"contact_phone": string,"created_at": string,"critiques_released_at": string | null,"description": string,"ends_on": string,"entries_close_on": string | null,"entries_open_on": string | null,"entries_override": string,"id": string,"music_due_on": string | null,"name": string,"organisation_id": string,"schedule_public": boolean,"starts_on": string,"status": Database["public"]['Enums']["event_status"],"venue_address": string,"venue_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_as_at"?: string | null,"contact_email"?: string,"contact_phone"?: string,"created_at"?: string,"critiques_released_at"?: string | null,"description"?: string,"ends_on": string,"entries_close_on"?: string | null,"entries_open_on"?: string | null,"entries_override"?: string,"id"?: string,"music_due_on"?: string | null,"name": string,"organisation_id": string,"starts_on": string,"status"?: Database["public"]['Enums']["event_status"],"venue_address"?: string,"venue_name"?: string
+                    "age_as_at"?: string | null,"contact_email"?: string,"contact_phone"?: string,"created_at"?: string,"critiques_released_at"?: string | null,"description"?: string,"ends_on": string,"entries_close_on"?: string | null,"entries_open_on"?: string | null,"entries_override"?: string,"id"?: string,"music_due_on"?: string | null,"name": string,"organisation_id": string,"schedule_public"?: boolean,"starts_on": string,"status"?: Database["public"]['Enums']["event_status"],"venue_address"?: string,"venue_name"?: string
                   }
                   Update: {
-                    "age_as_at"?: string | null,"contact_email"?: string,"contact_phone"?: string,"created_at"?: string,"critiques_released_at"?: string | null,"description"?: string,"ends_on"?: string,"entries_close_on"?: string | null,"entries_open_on"?: string | null,"entries_override"?: string,"id"?: string,"music_due_on"?: string | null,"name"?: string,"organisation_id"?: string,"starts_on"?: string,"status"?: Database["public"]['Enums']["event_status"],"venue_address"?: string,"venue_name"?: string
+                    "age_as_at"?: string | null,"contact_email"?: string,"contact_phone"?: string,"created_at"?: string,"critiques_released_at"?: string | null,"description"?: string,"ends_on"?: string,"entries_close_on"?: string | null,"entries_open_on"?: string | null,"entries_override"?: string,"id"?: string,"music_due_on"?: string | null,"name"?: string,"organisation_id"?: string,"schedule_public"?: boolean,"starts_on"?: string,"status"?: Database["public"]['Enums']["event_status"],"venue_address"?: string,"venue_name"?: string
                   }
                   Relationships: [
                     {
@@ -351,14 +351,14 @@ isOneToOne: false
                   ]
                 },"sections": {
                   Row: {
-                    "age_group": string,"code": string,"created_at": string,"entry_fee_cents": number,"event_id": string,"genre": string,"id": string,"max_age": number | null,"max_dancers": number | null,"min_age": number | null,"min_dancers": number,"name": string,"position": number,"session_id": string | null
+                    "age_group": string,"code": string | null,"created_at": string,"entry_fee_cents": number,"event_id": string,"genre": string,"id": string,"max_age": number | null,"max_dancers": number | null,"min_age": number | null,"min_dancers": number,"name": string,"position": number,"session_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_group"?: string,"code": string,"created_at"?: string,"entry_fee_cents"?: number,"event_id": string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name": string,"position"?: number,"session_id"?: string | null
+                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id": string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name": string,"position"?: number,"session_id"?: string | null
                   }
                   Update: {
-                    "age_group"?: string,"code"?: string,"created_at"?: string,"entry_fee_cents"?: number,"event_id"?: string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name"?: string,"position"?: number,"session_id"?: string | null
+                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id"?: string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name"?: string,"position"?: number,"session_id"?: string | null
                   }
                   Relationships: [
                     {

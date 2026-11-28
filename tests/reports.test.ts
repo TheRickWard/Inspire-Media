@@ -38,3 +38,20 @@ test("CSV files are safe to open in Excel", () => {
   assert.equal(csv, '﻿Name,Note\r\n"Jane, Jones","Said ""hi"""\r\n\'=SUM(A1),\r\nZoë,12\r\n');
   assert.equal(reportFileName("Inspire Sydney Dance Eisteddfod 2027", "entries"), "Inspire-Sydney-Dance-Eisteddfod-2027-entries.csv");
 });
+
+test("section names show the number only when there is one and it's not hidden", async () => {
+  const { sectionLabel, formatDayName } = await import("../src/lib/format.ts");
+  assert.equal(sectionLabel({ code: "12", name: "Jazz Solo" }), "12 – Jazz Solo");
+  assert.equal(sectionLabel({ code: "12", name: "Jazz Solo" }, { prefix: true }), "Section 12 – Jazz Solo");
+  assert.equal(sectionLabel({ code: "12", name: "Jazz Solo" }, { prefix: true, showNumber: false }), "Jazz Solo");
+  assert.equal(sectionLabel({ code: null, name: "Jazz Solo" }, { prefix: true }), "Jazz Solo");
+  assert.equal(sectionLabel(null), "Section");
+  assert.equal(formatDayName("2027-03-13"), "Saturday 13 Mar");
+});
+
+test("sections without numbers stay separate in the printable program", () => {
+  const a = entry(1, "1", "12", morning);
+  const b = { ...entry(2, "2", "12", morning), sections: { ...entry(2, "2", "12", morning).sections!, code: null, name: "Tap Solo" } };
+  const c = { ...entry(3, "3", "12", morning), sections: { ...entry(3, "3", "12", morning).sections!, code: null, name: "Hip Hop Solo" } };
+  assert.deepEqual(groupProgram([a, b, c])[0].sections.map((s) => s.name), ["Section 12", "Tap Solo", "Hip Hop Solo"]);
+});
