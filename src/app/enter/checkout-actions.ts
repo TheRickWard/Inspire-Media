@@ -1,5 +1,6 @@
 "use server";
 
+import { sectionLabel } from "@/lib/format";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
@@ -36,7 +37,7 @@ export async function startCheckout(provider: Provider): Promise<CheckoutStart> 
   const supabase = await createSupabase();
   const { data: orders } = await supabase
     .from("orders")
-    .select("id, event_id, total_cents, created_at, events(name), order_items(id, fee_cents, studio_name, created_at, sections(code, name))")
+    .select("id, event_id, total_cents, created_at, events(name, schedule_public), order_items(id, fee_cents, studio_name, created_at, sections(code, name))")
     .eq("user_id", user.id)
     .eq("status", "open")
     .order("created_at");
@@ -61,7 +62,7 @@ export async function startCheckout(provider: Provider): Promise<CheckoutStart> 
       [...o.order_items]
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
         .map((i) => ({
-          name: `${several ? `${o.events?.name ?? "Competition"}: ` : ""}Section ${i.sections?.code ?? ""} – ${i.sections?.name ?? "entry"}${i.studio_name ? " (studio entry)" : ""}`,
+          name: `${several ? `${o.events?.name ?? "Competition"}: ` : ""}${i.sections ? sectionLabel(i.sections, { prefix: true, showNumber: !!o.events?.schedule_public }) : "Entry"}${i.studio_name ? " (studio entry)" : ""}`,
           amountCents: i.fee_cents,
         })),
     ),

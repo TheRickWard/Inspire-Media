@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { createSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { formatDateRange, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateRange, formatDateTime, formatMoney, sectionLabel } from "@/lib/format";
 import { PrintButton } from "@/components/PrintButton";
 import { buttonSmall, card, h2, link, muted } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
@@ -22,7 +22,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
 
   const { data: order } = await supabase
     .from("orders")
-    .select("id, user_id, event_id, status, receipt_number, paid_at, total_cents, paid_amount_cents, payment_provider, payment_reference, provider_receipt_url, profiles(full_name, email), events(name, starts_on, ends_on, venue_name), order_items(id, fee_cents, dancer_ids, studio_name, created_at, sections(code, name))")
+    .select("id, user_id, event_id, status, receipt_number, paid_at, total_cents, paid_amount_cents, payment_provider, payment_reference, provider_receipt_url, profiles(full_name, email), events(name, starts_on, ends_on, venue_name, schedule_public), order_items(id, fee_cents, dancer_ids, studio_name, created_at, sections(code, name))")
     .eq("id", orderId)
     .eq("status", "paid")
     .maybeSingle();
@@ -59,7 +59,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
   const remainingCents = (order.paid_amount_cents ?? order.total_cents) - live.reduce((n, r) => n + r.amount_cents, 0);
   const refundedItems = new Set(live.flatMap((r) => r.order_item_ids));
   const itemLabel = (i: (typeof items)[number]) =>
-    `Section ${i.sections?.code} – ${i.sections?.name}: ${i.studio_name ? i.studio_name : i.dancer_ids.map((id) => dancerName.get(id) ?? "Dancer").join(" & ")}`;
+    `${sectionLabel(i.sections, { prefix: true, showNumber: !!order.events?.schedule_public })}: ${i.studio_name ? i.studio_name : i.dancer_ids.map((id) => dancerName.get(id) ?? "Dancer").join(" & ")}`;
   const abn = process.env.RECEIPT_ABN?.trim();
   const business = process.env.RECEIPT_BUSINESS_NAME?.trim() || "Inspire Dance & Fitness";
 
@@ -131,7 +131,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
             {items.map((i) => (
               <tr key={i.id}>
                 <td className="py-2">
-                  <p className="font-medium">Section {i.sections?.code} – {i.sections?.name}</p>
+                  <p className="font-medium">{sectionLabel(i.sections, { prefix: true, showNumber: !!order.events?.schedule_public })}</p>
                   <p className="text-slate-600">
                     {i.studio_name ? `Studio entry: ${i.studio_name}` : i.dancer_ids.map((id) => dancerName.get(id) ?? "Dancer").join(" & ")}
                   </p>

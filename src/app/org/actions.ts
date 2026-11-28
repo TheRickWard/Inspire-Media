@@ -95,6 +95,22 @@ export async function setEventStatus(orgId: string, eventId: string, status: "dr
   return done(status === "published" ? "Published. The public event page is now live." : "Moved back to draft. The public page is hidden.");
 }
 
+/** Show (or hide) section numbers, sessions, days, times and item numbers to competitors. */
+export async function setSchedulePublic(orgId: string, eventId: string, show: boolean): Promise<FormState> {
+  await requireUser();
+  const supabase = await createSupabase();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ schedule_public: show })
+    .eq("id", eventId)
+    .eq("organisation_id", orgId)
+    .select("id");
+  if (error) return fail(friendlyDbError(error.message));
+  if (!data?.length) return fail("You don't have permission to change this event.");
+  refresh();
+  return done(show ? "Competitors can now see section numbers, sessions, times and item numbers." : "Section numbers, sessions, times and item numbers are now hidden from competitors.");
+}
+
 const overrideMessages = {
   auto: "Entries now follow the open and close dates.",
   open: "Entries are open now, whatever the dates say.",

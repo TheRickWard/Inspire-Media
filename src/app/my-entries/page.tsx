@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { createSupabase } from "@/lib/supabase/server";
-import { formatDate, formatDateRange, formatDateTime, todayInSydney } from "@/lib/format";
+import { formatDate, formatDateRange, formatDateTime, todayInSydney, sectionLabel } from "@/lib/format";
 import { formatFileSize } from "@/lib/music";
 import { musicPlayLinks } from "@/app/music/actions";
 import { critiqueLinks } from "@/app/critiques/actions";
@@ -15,7 +15,7 @@ async function MyEntries() {
   const { data: entries } = await supabase
     .from("entries")
     .select(
-      "id, item_number, performer_name, studio_name, status, position, events(id, name, starts_on, ends_on, music_due_on, critiques_released_at), sections(code, name, event_sessions(critiques_released_at)), entry_music(file_name, size_bytes, uploaded_at), entry_critiques(id, adjudicator, file_name)",
+      "id, item_number, performer_name, studio_name, status, position, events(id, name, starts_on, ends_on, music_due_on, critiques_released_at, schedule_public), sections(code, name, event_sessions(critiques_released_at)), entry_music(file_name, size_bytes, uploaded_at), entry_critiques(id, adjudicator, file_name)",
     )
     .eq("entered_by", user.id)
     .order("position");
@@ -79,8 +79,8 @@ async function MyEntries() {
                   <div className="flex flex-wrap justify-between gap-2">
                     <div>
                       <p className="font-medium">
-                        {r.item_number ? `Item ${r.item_number} · ` : ""}
-                        {r.sections ? `${r.sections.code} – ${r.sections.name}` : "Section"}
+                        {r.item_number && event.schedule_public ? `Item ${r.item_number} · ` : ""}
+                        {sectionLabel(r.sections, { showNumber: event.schedule_public })}
                       </p>
                       <p className="text-slate-600">{r.performer_name}{r.studio_name && r.studio_name !== r.performer_name ? ` · ${r.studio_name}` : ""}</p>
                     </div>

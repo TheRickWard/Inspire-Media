@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { createSupabase } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/ActionForm";
-import { formatDateRange, formatMoney } from "@/lib/format";
+import { formatDateRange, formatMoney, sectionLabel } from "@/lib/format";
 import { paymentsReady } from "@/lib/payments/config";
 import { buttonSmall, card, h1, h2, link, muted } from "@/components/ui";
 import { removeFromCart } from "@/app/enter/actions";
@@ -18,7 +18,7 @@ async function Cart({ searchParams }: { searchParams: Promise<{ payment?: string
   const [{ data: orders }, { data: dancers }] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, event_id, total_cents, checkout_provider, created_at, events(id, name, starts_on, ends_on), order_items(id, dancer_ids, studio_name, fee_cents, created_at, sections(code, name))")
+      .select("id, event_id, total_cents, checkout_provider, created_at, events(id, name, starts_on, ends_on, schedule_public), order_items(id, dancer_ids, studio_name, fee_cents, created_at, sections(code, name))")
       .eq("user_id", user.id)
       .eq("status", "open")
       .order("created_at"),
@@ -72,7 +72,7 @@ async function Cart({ searchParams }: { searchParams: Promise<{ payment?: string
                   {[...o.order_items].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((i) => (
                     <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div>
-                        <p className="font-medium">{i.sections ? `${i.sections.code} – ${i.sections.name}` : "Section"}</p>
+                        <p className="font-medium">{sectionLabel(i.sections, { showNumber: !!o.events?.schedule_public })}</p>
                         <p className="text-slate-600">{i.studio_name ? `Studio entry: ${i.studio_name}` : i.dancer_ids.map((id) => dancerById.get(id) ?? "Dancer").join(" & ")}</p>
                       </div>
                       <div className="flex items-center gap-3">

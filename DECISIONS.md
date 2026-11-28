@@ -143,3 +143,8 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-28 – Player name: Inspire MediaPlay
 **Decision:** The sound-desk music player is called "Inspire MediaPlay" (page title, heading, installed app name; "MediaPlay" under the icon, where long names get cut off). It still lives at /player.
 **Why:** Rick chose the name (28 Nov).
+
+## 2026-11-29 – Hide section numbers and times until the program is set; music by day
+**Decision:** A section's number is optional, so sections can be added before the program is worked out and numbered after entries close. Each competition has a "Program details for competitors" switch on its Details tab. While it's hidden, competitors (public page, enter page, cart, Square/PayPal line names, receipts, My entries) see each section's name, ages and fee only: no section numbers, sessions, days, times or item numbers, and the public printable program says it will be published later. Organisers always see everything. New competitions start hidden; competitions that existed before this change stay shown. The Music tab can also download one day's music (every session on that date) as one zip, in running order (item order), alongside the existing whole-event and per-session downloads.
+**Why:** Rick asked (29 Nov) to leave sections unnumbered and keep days and times private until after entries close, and to download music per day with item numbers in order.
+**Note:** This hides the details on the website's pages; the numbers aren't secret in the database (anyone could still see them by querying the public data directly). That's fine for "not final yet" information.

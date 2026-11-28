@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { createSupabase } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/ActionForm";
-import { ageOn, describeAges, formatDate, formatDateRange, formatMoney, todayInSydney } from "@/lib/format";
+import { ageOn, describeAges, formatDate, formatDateRange, formatMoney, todayInSydney, sectionLabel } from "@/lib/format";
 import { button, buttonSmall, card, h1, h2, input, label, link, muted } from "@/components/ui";
 import { entriesStatus } from "@/lib/entries";
 import { addStudioEntryToCart, addToCart, removeFromCart } from "../actions";
@@ -25,7 +25,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
 
   const { data: event } = await supabase
     .from("events")
-    .select("id, name, venue_name, starts_on, ends_on, entries_open_on, entries_close_on, entries_override, age_as_at, status")
+    .select("id, name, venue_name, starts_on, ends_on, entries_open_on, entries_close_on, entries_override, age_as_at, status, schedule_public")
     .eq("id", eventId)
     .eq("status", "published")
     .maybeSingle();
@@ -60,7 +60,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
       <select name="section_id" required className={input}>
         {(sections ?? []).map((s) => (
           <option key={s.id} value={s.id}>
-            {s.code} – {s.name} ({formatMoney(s.entry_fee_cents)})
+            {sectionLabel(s, { showNumber: event.schedule_public })} ({formatMoney(s.entry_fee_cents)})
           </option>
         ))}
       </select>
@@ -142,7 +142,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
             <ul className="divide-y divide-slate-100 text-sm">
               {(sections ?? []).map((s) => (
                 <li key={s.id} className="flex flex-wrap justify-between gap-2 py-2">
-                  <span>{s.code} – {s.name}</span>
+                  <span>{sectionLabel(s, { showNumber: event.schedule_public })}</span>
                   <span className="text-slate-500">
                     {[describeAges(s.min_age, s.max_age), dancerRule(s.min_dancers, s.max_dancers), formatMoney(s.entry_fee_cents)].filter(Boolean).join(" · ")}
                   </span>
@@ -161,7 +161,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
               return (
                 <li key={i.id} className="space-y-1 py-2">
                   <div className="flex justify-between gap-2">
-                    <span className="font-medium">{s ? `${s.code} – ${s.name}` : "Section"}</span>
+                    <span className="font-medium">{sectionLabel(s, { showNumber: event.schedule_public })}</span>
                     <span>{formatMoney(i.fee_cents)}</span>
                   </div>
                   <p className="text-slate-600">

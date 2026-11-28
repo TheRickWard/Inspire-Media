@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { loadManagedEvent } from "@/lib/access";
 import { EventNav } from "@/components/EventNav";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, sectionLabel } from "@/lib/format";
 import { loadReportData, REPORTS, sectionTotals, studioTotals } from "@/lib/report-data";
 import { buttonSecondary, card, h2, link, muted } from "@/components/ui";
 
@@ -65,8 +65,8 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sections.map((s) => (
-                  <tr key={s.code}>
-                    <td className="px-5 py-2">{s.code} – {s.name}</td>
+                  <tr key={`${s.code}|${s.name}`}>
+                    <td className="px-5 py-2">{sectionLabel(s)}</td>
                     <td className="px-3 py-2 text-slate-600">{s.session}</td>
                     <td className="px-3 py-2 text-right">{s.entries}</td>
                     <td className={`px-3 py-2 text-right ${s.music < s.entries ? "text-amber-700" : "text-emerald-700"}`}>{s.music} of {s.entries}</td>

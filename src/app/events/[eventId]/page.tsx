@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createPublicSupabase } from "@/lib/supabase/server";
-import { formatDate, formatDateRange, todayInSydney } from "@/lib/format";
+import { describeAges, formatDate, formatDateRange, formatMoney, sectionLabel, todayInSydney } from "@/lib/format";
 import { entriesStatus } from "@/lib/entries";
 import { button, card, h1, h2, link, muted } from "@/components/ui";
 
@@ -19,7 +19,7 @@ async function PublicEvent({ params }: { params: Promise<{ eventId: string }> })
 
   const [{ data: sessions }, { data: sections }] = await Promise.all([
     supabase.from("event_sessions").select("id, name, session_date, starts_at").eq("event_id", eventId).order("position"),
-    supabase.from("sections").select("id, code, name, session_id, entries(count)").eq("event_id", eventId).order("position"),
+    supabase.from("sections").select("id, code, name, session_id, age_group, min_age, max_age, entry_fee_cents, entries(count)").eq("event_id", eventId).order("position"),
   ]);
 
   const status = entriesStatus(event, todayInSydney());
@@ -59,7 +59,31 @@ async function PublicEvent({ params }: { params: Promise<{ eventId: string }> })
         </div>
       </section>
 
-      <section className="space-y-4">
+      {!event.schedule_public && (
+        <section className="space-y-4">
+          <h2 className={h2}>Sections you can enter</h2>
+          {(sections ?? []).length === 0 ? (
+            <p className={muted}>Sections haven&apos;t been added yet.</p>
+          ) : (
+            <div className={card}>
+              <ul className="divide-y divide-slate-100">
+                {(sections ?? []).map((s) => (
+                  <li key={s.id} className="flex justify-between gap-4 py-2 text-sm">
+                    <span>
+                      {s.name}
+                      {(s.age_group || describeAges(s.min_age, s.max_age)) && <span className="text-slate-500"> · {s.age_group || describeAges(s.min_age, s.max_age)}</span>}
+                    </span>
+                    <span className="shrink-0 text-slate-500">{formatMoney(s.entry_fee_cents)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className={muted}>Section numbers, days and times will be published once the program is set.</p>
+        </section>
+      )}
+
+      {event.schedule_public && <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className={h2}>Program overview</h2>
           {groups.length > 0 && <Link href={`/events/${event.id}/program`} className={`${link} text-sm font-medium`}>Printable program</Link>}
@@ -73,14 +97,14 @@ async function PublicEvent({ params }: { params: Promise<{ eventId: string }> })
             <ul className="mt-2 divide-y divide-slate-100">
               {g.sections.map((s) => (
                 <li key={s.id} className="flex justify-between gap-4 py-2 text-sm">
-                  <span>Section {s.code} – {s.name}</span>
+                  <span>{sectionLabel(s, { prefix: true })}</span>
                   <span className="shrink-0 text-slate-500">{s.entries?.[0]?.count ?? 0} items</span>
                 </li>
               ))}
             </ul>
           </div>
         ))}
-      </section>
+      </section>}
 
       {(event.contact_email || event.contact_phone) && (
         <section className={card}>

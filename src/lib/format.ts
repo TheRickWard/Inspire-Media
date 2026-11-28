@@ -47,3 +47,22 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-AU", {
 export function formatDateTime(value: string | null | undefined): string {
   return value ? dateTimeFmt.format(new Date(value)) : "";
 }
+
+/**
+ * "12 – Jazz Solo" (or "Section 12 – Jazz Solo" with prefix), or just "Jazz Solo"
+ * when the section has no number yet or numbers are hidden from competitors.
+ */
+export function sectionLabel(
+  s: { code: string | null; name: string } | null | undefined,
+  opts: { prefix?: boolean; showNumber?: boolean } = {},
+): string {
+  if (!s) return "Section";
+  return (opts.showNumber ?? true) && s.code ? `${opts.prefix ? "Section " : ""}${s.code} – ${s.name}` : s.name;
+}
+
+const dayFmt = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2027-03-13" -> "Saturday 13 Mar" */
+export function formatDayName(value: string): string {
+  return dayFmt.format(new Date(`${value}T00:00:00Z`)).replace(",", "");
+}

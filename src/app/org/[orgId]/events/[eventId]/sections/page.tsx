@@ -2,18 +2,18 @@ import { Suspense } from "react";
 import { loadManagedEvent } from "@/lib/access";
 import { ActionForm } from "@/components/ActionForm";
 import { EventNav } from "@/components/EventNav";
-import { describeAges, formatDate, formatMoney } from "@/lib/format";
+import { describeAges, formatDate, formatMoney, sectionLabel } from "@/lib/format";
 import { buttonSmall, card, h2, input, label, muted } from "@/components/ui";
 import { createSection, createSession, deleteSection, deleteSession, updateSection } from "@/app/org/program-actions";
 
 type SessionOption = { id: string; name: string };
 
-function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values?: { code: string; name: string; session_id: string | null; genre: string; age_group: string; entry_fee_cents: number; min_age: number | null; max_age: number | null; min_dancers: number; max_dancers: number | null } }) {
+function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values?: { code: string | null; name: string; session_id: string | null; genre: string; age_group: string; entry_fee_cents: number; min_age: number | null; max_age: number | null; min_dancers: number; max_dancers: number | null } }) {
   return (
     <>
       <div className="sm:col-span-1">
         <label className={label}>Section no.</label>
-        <input name="code" required defaultValue={values?.code} className={input} />
+        <input name="code" defaultValue={values?.code ?? ""} placeholder="Leave blank for now" className={input} />
       </div>
       <div className="sm:col-span-3">
         <label className={label}>Name</label>
@@ -104,7 +104,7 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
         {(sections ?? []).map((s) => (
           <details key={s.id} className={`${card} p-0`}>
             <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-2 px-5 py-3">
-              <span className="font-medium">Section {s.code} – {s.name}</span>
+              <span className="font-medium">{s.code ? `Section ${s.code} – ${s.name}` : <>{s.name} <span className="font-normal text-amber-700">(no number yet)</span></>}</span>
               <span className={muted}>
                 {sessionOptions.find((x) => x.id === s.session_id)?.name ?? "No session"} · {s.entries?.[0]?.count ?? 0} items · {formatMoney(s.entry_fee_cents)}{describeAges(s.min_age, s.max_age) && ` · ${describeAges(s.min_age, s.max_age)}`}
               </span>
@@ -113,7 +113,7 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
               <ActionForm action={updateSection.bind(null, s.id)} submitLabel="Save section" className="grid gap-3 sm:grid-cols-6 sm:items-end">
                 <SectionInputs sessions={sessionOptions} values={s} />
               </ActionForm>
-              <ActionForm action={deleteSection.bind(null, s.id)} submitLabel="Delete section" pendingLabel="Deleting…" className="" buttonClassName={buttonSmall} confirmText={`Delete section ${s.code}?`} />
+              <ActionForm action={deleteSection.bind(null, s.id)} submitLabel="Delete section" pendingLabel="Deleting…" className="" buttonClassName={buttonSmall} confirmText={`Delete section ${sectionLabel(s)}?`} />
             </div>
           </details>
         ))}
