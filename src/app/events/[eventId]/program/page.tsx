@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { createSupabase } from "@/lib/supabase/server";
 import { formatDate, formatDateRange, sectionLabel } from "@/lib/format";
 import { formatTime, groupProgram } from "@/lib/reports";
-import { PrintButton } from "@/components/PrintButton";
+import { AutoPrint, PrintButton } from "@/components/PrintButton";
 import { buttonSecondary, link, muted } from "@/components/ui";
 
 // The printable program. Anyone can see a published competition's program;
@@ -19,9 +19,10 @@ function columnsOf<T>(items: T[], rows: number): T[][] {
   return cols;
 }
 
-async function PrintableProgram({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ placings?: string }> }) {
+async function PrintableProgram({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ placings?: string; print?: string }> }) {
   const { eventId } = await params;
-  const wantsPlacings = (await searchParams).placings === "1";
+  const query = await searchParams;
+  const wantsPlacings = query.placings === "1";
   const supabase = await createSupabase();
   const { data: event } = await supabase
     .from("events")
@@ -64,6 +65,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
             </Link>
           )}
           <PrintButton />
+          {query.print === "1" && <AutoPrint />}
         </div>
       </div>
       {!event.schedule_public && (
