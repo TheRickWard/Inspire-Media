@@ -161,3 +161,11 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Copy a section to another competition
 **Decision:** Each section on the Sections & Sessions tab has a "Copy this section to" box listing the organisation's competitions (including this one). The copy keeps the name, genre, age group, fee, age limits and dancer limits, and starts with no section number, no session and no entries, so the organiser can then change it (for example, turn a solo section into a troupe version). Entries are never moved between competitions, because each payment and receipt belongs to one competition.
 **Why:** Rick asked (29 Nov) to move a section from one competition into another, and chose "copy" when asked.
+## 2026-11-29 – Printable program: company logo, section titles, item numbers, placings version
+**Decision:**
+- Each organisation can upload a company logo (PNG, JPG or WebP, up to 2 MB) on its organisation page. Only owners (and Inspire admin) can change it. It's printed at the top left of every page of the printable program, and is a public image because it's printed on the program.
+- Each section's title sits above its competitors. To keep the program short, each column holds at most 6 competitors (item number, then name); more go into further columns to the right (3 across, then wrapping below). A section is kept together on one page.
+- Printable programs show the competitor's name only (no studio column). A studio entry's competitor name is the studio name. The organiser's Program, Music and Critiques tabs still show studios.
+- Organisers get a second version, "Program with placings" (Reports tab, or the button on the program). It has a 1st, 2nd, 3rd, HC, HC line to fill in under every section. Competitors and visitors can't open it.
+**Why:** Rick asked (29 Nov).
+**Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").
