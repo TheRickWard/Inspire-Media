@@ -178,6 +178,9 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 **Decision:** The organiser's Program page has a "Print Program" box with "Print program" and "Print program with placings". Each opens the printable program in a new tab and opens the print window straight away (`?print=1`), so it can be printed or saved as PDF.
 **Why:** Rick asked (29 Nov).
 
+## 2026-11-29 – Competitors can print the program for their competitions
+**Decision:** The competitor dashboard has a "Competition Programs" box listing only the competitions the person has entries in, each with "View program" and "Print program". The My Entries page also has a "Print program" button on each competition. Until the organiser turns on "Program details for competitors", it says the program isn't published yet.
+**Why:** Rick noticed competitors had no clear way to get the program (29 Nov).
 ## 2026-11-29 – Voice critique recorder (Inspire MediaCritique)
 **Decision:** Built like Inspire MediaPlay: an installable offline web app at /critique (plain files in public/critique, no sign-in, recordings kept on the device in IndexedDB, saved every second). It loads the existing "Download program CSV" (no new download), keeping only item numbers, names, sections, studios and sessions. Recordings come out as one zip named by item number ("12A - Jane Jones.webm"; iPads make .m4a) which the Critiques tab's bulk upload now opens directly. Only the newest recording per competitor is kept. An optional backup records the whole session alongside, saved separately ("Save backups"). Late competitors can be added in the recorder; ones without an item number are added on the portal with "Add critique".
 **Why:** Rick asked (29 Nov) for the critique recorder; he chose offline web apps for venue tools on 28 Nov.
