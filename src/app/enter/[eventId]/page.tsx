@@ -38,7 +38,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
   const [{ data: sections }, { data: dancers }, { data: order }] = await Promise.all([
     supabase.from("sections").select("id, code, name, entry_fee_cents, min_age, max_age, min_dancers, max_dancers").eq("event_id", eventId).order("position"),
     supabase.from("dancers").select("id, full_name, date_of_birth").eq("owner_id", user.id).order("full_name"),
-    supabase.from("orders").select("id, total_cents, checkout_provider, order_items(id, section_id, dancer_ids, studio_name, fee_cents)").eq("event_id", eventId).eq("user_id", user.id).eq("status", "open").maybeSingle(),
+    supabase.from("orders").select("id, total_cents, checkout_provider, order_items(id, section_id, dancer_ids, studio_name, fee_cents, dancer_count)").eq("event_id", eventId).eq("user_id", user.id).eq("status", "open").maybeSingle(),
   ]);
 
   const sectionById = new Map((sections ?? []).map((s) => [s.id, s]));
@@ -133,6 +133,11 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
                   <span className={label}>Studio name</span>
                   <input name="studio_name" required maxLength={200} defaultValue={lastStudio} className={input} />
                 </label>
+                <label className="block">
+                  <span className={label}>Number of dancers</span>
+                  <input name="dancer_count" inputMode="numeric" className={`${input} max-w-32`} placeholder="e.g. 8" />
+                  <span className="mt-1 block text-xs text-slate-500">Needed for duos, trios, groups and troupes. Groups and troupes need at least 4 dancers.</span>
+                </label>
               </ActionForm>
             </section>
           )}
@@ -165,7 +170,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
                     <span>{formatMoney(i.fee_cents)}</span>
                   </div>
                   <p className="text-slate-600">
-                    {i.studio_name ? `Studio entry: ${i.studio_name}` : i.dancer_ids.map((id) => dancerById.get(id)?.full_name ?? "Dancer").join(" & ")}
+                    {i.studio_name ? `Studio entry: ${i.studio_name}${i.dancer_count ? ` · ${i.dancer_count} dancers` : ""}` : i.dancer_ids.map((id) => dancerById.get(id)?.full_name ?? "Dancer").join(" & ")}
                   </p>
                   <ActionForm action={removeFromCart.bind(null, i.id)} submitLabel="Remove" pendingLabel="…" className="" buttonClassName={buttonSmall} />
                 </li>

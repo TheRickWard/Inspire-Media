@@ -232,14 +232,22 @@ test("cart: checks dancer ownership, age, number of dancers and entry dates", as
   assert.ok(closed.error, "can't enter a draft or closed event");
 
   // Studio entries: just a studio name, no dancers; not both, not neither.
-  const studio = await parent.rpc("add_to_cart", { sec: await section("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co" });
+  // A troupe (at least 4 dancers): a studio entry must say how many, and a solo can't go in by mistake.
+  const noCount = await parent.rpc("add_to_cart", { sec: await section("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co" });
+  assert.match(noCount.error?.message ?? "", /how many dancers/);
+  const tooFew = await parent.rpc("add_to_cart", { sec: await section("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co", p_dancer_count: 3 });
+  assert.match(tooFew.error?.message ?? "", /at least 4 dancers/);
+  const soloInTroupe = await parent.rpc("add_to_cart", { sec: await section("30"), p_dancer_ids: [daisy], p_studio_name: "" });
+  assert.match(soloInTroupe.error?.message ?? "", /at least 4 dancers/);
+  const studio = await parent.rpc("add_to_cart", { sec: await section("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co", p_dancer_count: 8 });
   assert.equal(studio.error, null);
   const both = await parent.rpc("add_to_cart", { sec: await section("12"), p_dancer_ids: [daisy], p_studio_name: "Northside Dance Co" });
   assert.match(both.error?.message ?? "", /not both/);
   const neither = await parent.rpc("add_to_cart", { sec: await section("12"), p_dancer_ids: [], p_studio_name: "  " });
   assert.match(neither.error?.message ?? "", /at least one dancer, or enter a studio name/);
-  const { data: studioItems } = await parent.from("order_items").select("id, studio_name, dancer_ids").eq("studio_name", "Northside Dance Co");
+  const { data: studioItems } = await parent.from("order_items").select("id, studio_name, dancer_ids, dancer_count").eq("studio_name", "Northside Dance Co");
   assert.equal(studioItems?.length, 1);
+  assert.equal(studioItems![0].dancer_count, 8);
   assert.deepEqual(studioItems![0].dancer_ids, []);
   await parent.rpc("remove_from_cart", { item: studioItems![0].id });
 
@@ -277,7 +285,7 @@ test("payments: only the website's server can mark a cart paid, and paid items b
   const sectionId = async (code: string) => (await parent.from("sections").select("id").eq("event_id", MAIN_EVENT).eq("code", code).single()).data!.id;
 
   // The cart from the previous test has Daisy's solo in section 12. Add a studio entry.
-  await parent.rpc("add_to_cart", { sec: await sectionId("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co" });
+  await parent.rpc("add_to_cart", { sec: await sectionId("30"), p_dancer_ids: [], p_studio_name: "Northside Dance Co", p_dancer_count: 8 });
   const { data: cart } = await parent.from("orders").select("id, total_cents").eq("event_id", MAIN_EVENT).eq("status", "open").single();
   assert.equal(cart!.total_cents, 2500 + 6000);
 
@@ -398,7 +406,7 @@ test("one cart, several competitions: one payment pays every cart, each with its
   const { data: winterSection } = await staff.from("sections").insert({ event_id: DRAFT_EVENT, code: "W1", name: "Troupe Open", entry_fee_cents: 4000 }).select("id").single();
   const { data: mainSection } = await parent.from("sections").select("id").eq("event_id", MAIN_EVENT).eq("code", "30").single();
 
-  await parent.rpc("add_to_cart", { sec: mainSection!.id, p_dancer_ids: [], p_studio_name: "Group Test Studio" });
+  await parent.rpc("add_to_cart", { sec: mainSection!.id, p_dancer_ids: [], p_studio_name: "Group Test Studio", p_dancer_count: 6 });
   await parent.rpc("add_to_cart", { sec: winterSection!.id, p_dancer_ids: [], p_studio_name: "Group Test Studio" });
   const { data: allOpen } = await parent.from("orders").select("id, total_cents, order_items(id)").eq("status", "open").in("event_id", [MAIN_EVENT, DRAFT_EVENT]).order("created_at");
   const carts = allOpen!.filter((c) => c.order_items.length > 0);

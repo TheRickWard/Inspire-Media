@@ -19,6 +19,11 @@ const cartSchema = z.object({
 const studioSchema = z.object({
   section_id: z.uuid("Please choose a section."),
   studio_name: z.string().trim().min(1, "Please enter the studio name.").max(200),
+  dancer_count: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v)))
+    .pipe(z.number({ error: "Number of dancers must be a whole number." }).int("Number of dancers must be a whole number.").min(1, "Number of dancers must be at least 1.").max(500).nullable()),
 });
 
 export async function addToCart(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -45,6 +50,7 @@ export async function addStudioEntryToCart(_prev: FormState, formData: FormData)
   const parsed = studioSchema.safeParse({
     section_id: String(formData.get("section_id") ?? ""),
     studio_name: String(formData.get("studio_name") ?? ""),
+    dancer_count: String(formData.get("dancer_count") ?? ""),
   });
   if (!parsed.success) return fail(parsed.error.issues[0].message);
 
@@ -53,6 +59,7 @@ export async function addStudioEntryToCart(_prev: FormState, formData: FormData)
     sec: parsed.data.section_id,
     p_dancer_ids: [],
     p_studio_name: parsed.data.studio_name,
+    p_dancer_count: parsed.data.dancer_count ?? undefined,
   });
   if (error) return fail(friendly(error.message));
   refresh();
