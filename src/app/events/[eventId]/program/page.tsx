@@ -82,7 +82,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
         {logo && (
           <thead>
             <tr>
-              <td className="pb-3">
+              <td className="pb-0">
                 {/* eslint-disable-next-line @next/next/no-img-element -- organiser's uploaded logo, any size */}
                 <img src={logo} alt="" className="ml-6 h-32 w-auto max-w-[60%] object-contain object-left" />
               </td>
@@ -92,7 +92,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
         <tbody>
           <tr>
             <td className="space-y-6 p-0">
-          <header className="border-b-2 border-brand-ink pb-3 text-center">
+          <header className={`border-b-2 border-brand-ink pb-3 text-center ${logo ? "-mt-3" : ""}`}>
             <h1 className="text-2xl font-bold text-brand-ink">{event.name}</h1>
             <p className="text-slate-700">{formatDateRange(event.starts_on, event.ends_on)}</p>
             {event.venue_name && <p className="text-sm text-slate-600">{event.venue_name}{event.venue_address && `, ${event.venue_address}`}</p>}
