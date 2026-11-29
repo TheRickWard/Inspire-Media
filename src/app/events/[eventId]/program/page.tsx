@@ -37,7 +37,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
 
   const { data: entries } = await supabase
     .from("entries")
-    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, event_sessions(id, name, session_date, starts_at, position))")
+    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, max_dancers, event_sessions(id, name, session_date, starts_at, position))")
     .eq("event_id", eventId)
     .order("position");
   const sessions = groupProgram(entries ?? []);
@@ -103,25 +103,28 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
                   </span>
                 )}
               </h2>
-              {s.sections.map((sec, i) => (
+              {s.sections.map((sec, i) => {
+                // Solos show the dancer's name only, never their studio (Rick's rule).
+                const solo = sec.entries[0]?.sections?.max_dancers === 1 || /\bsolos?\b/i.test(sec.name);
+                return (
                 <div key={`${sec.code}-${i}`} className="break-inside-avoid">
                   {/* The section title is in the table's header, so it's repeated if a long section runs onto the next page. */}
                   <table className="w-full table-fixed text-sm">
                     <colgroup>
                       <col className="w-20" />
-                      <col className="w-[52%]" />
-                      <col />
+                      <col className={solo ? "" : "w-[52%]"} />
+                      {!solo && <col />}
                     </colgroup>
                     <thead>
                       <tr>
-                        <th colSpan={3} className="border-b-2 border-slate-400 pb-1 pt-1 text-left text-base font-semibold text-brand-ink">
+                        <th colSpan={solo ? 2 : 3} className="border-b-2 border-slate-400 pb-1 pt-1 text-left text-base font-semibold text-brand-ink">
                           {sectionLabel(sec, { prefix: true })}
                         </th>
                       </tr>
                       <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
                         <th className="py-1 pr-2 font-medium">Item No.</th>
                         <th className="py-1 pr-2 font-medium">Competitor</th>
-                        <th className="py-1 font-medium">Studio</th>
+                        {!solo && <th className="py-1 font-medium">Studio</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -129,7 +132,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
                         <tr key={j} className="border-b border-slate-100 last:border-0">
                           <td className="py-1 pr-2 align-top font-semibold tabular-nums">{e.item_number ?? "–"}</td>
                           <td className="py-1 pr-2 align-top">{e.performer_name}</td>
-                          <td className="py-1 align-top text-slate-600">{e.studio_name !== e.performer_name ? e.studio_name : ""}</td>
+                          {!solo && <td className="py-1 align-top text-slate-600">{e.studio_name !== e.performer_name ? e.studio_name : ""}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -145,7 +148,8 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </section>
           ))}
             </td>

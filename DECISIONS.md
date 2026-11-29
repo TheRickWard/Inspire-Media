@@ -162,6 +162,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 **Decision:**
 - Each organisation can upload a company logo (PNG, JPG or WebP, up to 2 MB) on its organisation page. Only owners (and Inspire admin) can change it. It's printed at the top left of every page of the printable program, and is a public image because it's printed on the program.
 - Each section's title sits in a header row above its competitors and is repeated if a section runs onto the next page. The columns are labelled "Item No.", "Competitor" and "Studio".
+- Solo sections show the dancer's name only, with no studio.
 - Organisers get a second version, "Program with placings" (Reports tab, or the button on the program). It has a 1st, 2nd, 3rd, HC, HC line to fill in under every section. Competitors and visitors can't open it.
 **Why:** Rick asked (29 Nov).
 **Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").
