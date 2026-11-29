@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { EventNav } from "@/components/EventNav";
 import { describeAges, formatDate, formatMoney, sectionLabel } from "@/lib/format";
 import { buttonSmall, card, h2, input, label, muted } from "@/components/ui";
-import { createSection, createSession, deleteSection, deleteSession, updateSection } from "@/app/org/program-actions";
+import { copySection, createSection, createSession, deleteSection, deleteSession, updateSection } from "@/app/org/program-actions";
 
 type SessionOption = { id: string; name: string };
 
@@ -61,9 +61,10 @@ function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values
 async function Sections({ params }: { params: Promise<{ orgId: string; eventId: string }> }) {
   const { orgId, eventId } = await params;
   const { supabase, org, event } = await loadManagedEvent(orgId, eventId);
-  const [{ data: sessions }, { data: sections }] = await Promise.all([
+  const [{ data: sessions }, { data: sections }, { data: orgEvents }] = await Promise.all([
     supabase.from("event_sessions").select("id, name, session_date, starts_at").eq("event_id", eventId).order("position"),
     supabase.from("sections").select("id, code, name, session_id, genre, age_group, entry_fee_cents, min_age, max_age, min_dancers, max_dancers, entries(count)").eq("event_id", eventId).order("position"),
+    supabase.from("events").select("id, name, starts_on").eq("organisation_id", orgId).order("starts_on", { ascending: false }),
   ]);
   const sessionOptions = (sessions ?? []).map((s) => ({ id: s.id, name: s.name }));
 
@@ -113,6 +114,15 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
               <ActionForm action={updateSection.bind(null, s.id)} submitLabel="Save section" className="grid gap-3 sm:grid-cols-6 sm:items-end">
                 <SectionInputs sessions={sessionOptions} values={s} />
               </ActionForm>
+              <ActionForm action={copySection.bind(null, s.id)} submitLabel="Copy section" pendingLabel="Copying…" className="flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3" buttonClassName={buttonSmall}>
+                <label className="min-w-56 flex-1">
+                  <span className={label}>Copy this section to</span>
+                  <select name="target_event_id" defaultValue={eventId} className={input}>
+                    {(orgEvents ?? []).map((e) => <option key={e.id} value={e.id}>{e.id === eventId ? `${e.name} (this competition)` : e.name}</option>)}
+                  </select>
+                </label>
+              </ActionForm>
+              <p className={muted}>The copy has the same name, genre, ages, fee and dancer limits, with no section number, session or entries. You can then change it, for example to make a troupe version of a solo section.</p>
               <ActionForm action={deleteSection.bind(null, s.id)} submitLabel="Delete section" pendingLabel="Deleting…" className="" buttonClassName={buttonSmall} confirmText={`Delete section ${sectionLabel(s)}?`} />
             </div>
           </details>
