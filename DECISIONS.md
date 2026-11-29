@@ -157,3 +157,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Headings in title case
 **Decision:** Page and section headings, the competition tabs, the header links and the Inspire MediaPlay headings use title case: every word starts with a capital, except small joining words (a, an, and, as, at, but, by, for, from, in, of, on, or, the, to, with) unless they're the first word. Buttons and ordinary sentences stay as they are. Names typed in by organisers (competitions, sections) are shown as typed.
 **Why:** Rick asked (29 Nov) for all headings to start with a capital letter, except joining words such as "and" and "to".
+
+## 2026-11-29 – Copy a section to another competition
+**Decision:** Each section on the Sections & Sessions tab has a "Copy this section to" box listing the organisation's competitions (including this one). The copy keeps the name, genre, age group, fee, age limits and dancer limits, and starts with no section number, no session and no entries, so the organiser can then change it (for example, turn a solo section into a troupe version). Entries are never moved between competitions, because each payment and receipt belongs to one competition.
+**Why:** Rick asked (29 Nov) to move a section from one competition into another, and chose "copy" when asked.
