@@ -23,7 +23,7 @@ export async function loadReportData(supabase: Supabase, eventId: string) {
       .order("position"),
     supabase
       .from("orders")
-      .select("id, user_id, receipt_number, paid_at, paid_amount_cents, total_cents, payment_provider, payment_reference, order_items(entry_id, fee_cents)")
+      .select("id, user_id, receipt_number, paid_at, paid_amount_cents, total_cents, payment_provider, payment_reference, order_items(entry_id, fee_cents, dancer_count)")
       .eq("event_id", eventId)
       .eq("status", "paid")
       .order("paid_at"),
@@ -34,8 +34,8 @@ export async function loadReportData(supabase: Supabase, eventId: string) {
   const refundedBy = new Map<string, number>();
   for (const r of refundRows ?? []) refundedBy.set(r.order_id, (refundedBy.get(r.order_id) ?? 0) + r.amount_cents);
   const contacts = await contactsFor([...(entries ?? []).map((e) => e.entered_by ?? ""), ...paid.map((o) => o.user_id)]);
-  const paidFor = new Map<string, { receipt: string; fee: number }>();
-  for (const o of paid) for (const i of o.order_items) if (i.entry_id) paidFor.set(i.entry_id, { receipt: o.receipt_number ?? "", fee: i.fee_cents });
+  const paidFor = new Map<string, { receipt: string; fee: number; dancers: number | null }>();
+  for (const o of paid) for (const i of o.order_items) if (i.entry_id) paidFor.set(i.entry_id, { receipt: o.receipt_number ?? "", fee: i.fee_cents, dancers: i.dancer_count });
 
   const rows = (entries ?? []).map((e) => {
     const who = e.entered_by ? contacts.get(e.entered_by) : undefined;
@@ -58,6 +58,7 @@ export async function loadReportData(supabase: Supabase, eventId: string) {
       accountEmail: who?.email ?? "",
       receipt: pay?.receipt ?? "",
       feeCents: pay?.fee ?? 0,
+      dancers: pay?.dancers ?? null,
       music: !!e.entry_music,
       critiques: e.entry_critiques.length,
     };
@@ -133,9 +134,9 @@ export function reportCsv(report: ReportKey, data: ReportData): string {
     );
   }
   return toCsv(
-    ["Item", "Session", "Section", "Section name", "Genre", "Age group", "Performer", "Studio", "Status", "Late entry", "Entered by", "Email", "Receipt", "Fee ($)", "Music", "Critiques"],
+    ["Item", "Session", "Section", "Section name", "Genre", "Age group", "Performer", "Studio", "Dancers", "Status", "Late entry", "Entered by", "Email", "Receipt", "Fee ($)", "Music", "Critiques"],
     data.rows.map((r) => [
-      r.item, r.session, r.sectionCode, r.sectionName, r.genre, r.ageGroup, r.performer, r.studio,
+      r.item, r.session, r.sectionCode, r.sectionName, r.genre, r.ageGroup, r.performer, r.studio, r.dancers ?? "",
       r.scratched ? "Scratched" : "Entered", r.late ? "Yes" : "", r.online ? r.accountName || r.accountEmail : "Organiser (imported)", r.accountEmail,
       r.receipt, r.feeCents ? money(r.feeCents) : "", r.music ? "Yes" : "Missing", r.critiques || "",
     ]),

@@ -47,7 +47,7 @@ function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values
         </div>
       </div>
       <div className="sm:col-span-3">
-        <span className={label}>Dancers per entry (blank = any)</span>
+        <span className={label}>Dancers per entry (groups and troupes: at least 4)</span>
         <div className="flex items-center gap-2">
           <input name="min_dancers" inputMode="numeric" aria-label="Minimum dancers" defaultValue={values?.min_dancers ?? 1} placeholder="1" className={input} />
           <span className="text-slate-500">to</span>

@@ -18,7 +18,7 @@ async function Cart({ searchParams }: { searchParams: Promise<{ payment?: string
   const [{ data: orders }, { data: dancers }] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, event_id, total_cents, checkout_provider, created_at, events(id, name, starts_on, ends_on, schedule_public), order_items(id, dancer_ids, studio_name, fee_cents, created_at, sections(code, name))")
+      .select("id, event_id, total_cents, checkout_provider, created_at, events(id, name, starts_on, ends_on, schedule_public), order_items(id, dancer_ids, studio_name, fee_cents, dancer_count, created_at, sections(code, name))")
       .eq("user_id", user.id)
       .eq("status", "open")
       .order("created_at"),
@@ -73,7 +73,7 @@ async function Cart({ searchParams }: { searchParams: Promise<{ payment?: string
                     <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div>
                         <p className="font-medium">{sectionLabel(i.sections, { showNumber: !!o.events?.schedule_public })}</p>
-                        <p className="text-slate-600">{i.studio_name ? `Studio entry: ${i.studio_name}` : i.dancer_ids.map((id) => dancerById.get(id) ?? "Dancer").join(" & ")}</p>
+                        <p className="text-slate-600">{i.studio_name ? `Studio entry: ${i.studio_name}${i.dancer_count ? ` · ${i.dancer_count} dancers` : ""}` : i.dancer_ids.map((id) => dancerById.get(id) ?? "Dancer").join(" & ")}</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <span>{formatMoney(i.fee_cents)}</span>
