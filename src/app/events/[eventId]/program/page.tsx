@@ -84,7 +84,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
             <tr>
               <td className="pb-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- organiser's uploaded logo, any size */}
-                <img src={logo} alt="" className="h-16 w-auto max-w-[45%] object-contain object-left" />
+                <img src={logo} alt="" className="ml-6 h-32 w-auto max-w-[60%] object-contain object-left" />
               </td>
             </tr>
           </thead>
