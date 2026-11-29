@@ -82,9 +82,19 @@ async function Critiques({ params }: { params: Promise<{ orgId: string; eventId:
       </section>
 
       <section className={`${card} space-y-3`}>
+        <h2 className={h2}>Record at the Venue</h2>
+        <p className="text-sm text-slate-600">
+          Adjudicators record critiques with{" "}
+          <a href="/critique/index.html" target="_blank" rel="noopener" className={link}>Inspire MediaCritique</a>, which works with no internet on a Windows laptop or iPad. Before the event, open it on that device, install it as an app, and load this competition&apos;s program into it:
+        </p>
+        <a href={`/org/${orgId}/events/${eventId}/export`} className={buttonSecondary}>Download program CSV</a>
+        <p className="text-sm text-slate-600">After the session, tap &quot;Export recordings&quot; in the recorder and upload that zip below.</p>
+      </section>
+
+      <section className={`${card} space-y-3`}>
         <h2 className={h2}>Upload Recordings</h2>
         <p className="text-sm text-slate-600">
-          Choose many recordings at once. Each file is matched to an entry by the item number at the start of its name, for example <span className="font-mono text-xs">12A.mp3</span> or <span className="font-mono text-xs">012A - Jane Jones.m4a</span>. You&apos;ll see the matches before anything uploads. MP3, M4A, WAV or WebM, up to 20 MB each.
+          Choose many recordings at once, or the zip from Inspire MediaCritique&apos;s &quot;Export recordings&quot;. Each file is matched to an entry by the item number at the start of its name, for example <span className="font-mono text-xs">12A.mp3</span> or <span className="font-mono text-xs">012A - Jane Jones.m4a</span>. You&apos;ll see the matches before anything uploads. MP3, M4A, WAV or WebM, up to 20 MB each.
         </p>
         {unnumbered > 0 && (
           <p className="text-sm text-amber-700">{unnumbered} {unnumbered === 1 ? "entry has" : "entries have"} no item number yet. Number the program first (Program tab) so recordings can be matched.</p>

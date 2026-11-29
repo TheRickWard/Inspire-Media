@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { finishCritiqueUpload, prepareCritiqueUpload } from "@/app/critiques/actions";
-import { critiqueFileProblem, itemNumberFromFileName, normaliseItemNumber } from "@/lib/critiques";
+import { critiqueExtension, critiqueFileProblem, itemNumberFromFileName, normaliseItemNumber } from "@/lib/critiques";
+import { readZip } from "@/lib/zip";
 import { uploadToSignedUrl } from "@/lib/upload-client";
 import { button, buttonSecondary, input, label } from "@/components/ui";
 
@@ -17,6 +18,7 @@ export function CritiqueBulkUpload({ entries }: { entries: Entry[] }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [adjudicator, setAdjudicator] = useState("");
   const [running, setRunning] = useState(false);
+  const [zipError, setZipError] = useState("");
 
   const byNumber = useMemo(() => {
     const m = new Map<string, Entry>();
@@ -24,8 +26,21 @@ export function CritiqueBulkUpload({ entries }: { entries: Entry[] }) {
     return m;
   }, [entries]);
 
-  function choose(files: FileList) {
-    const list = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  /** Zips (such as the critique recorder's "Export recordings") are opened and their recordings used. */
+  async function choose(chosen: File[]) {
+    setZipError("");
+    const files: File[] = [];
+    for (const f of chosen) {
+      if (!/\.zip$/i.test(f.name) && f.type !== "application/zip") { files.push(f); continue; }
+      try {
+        const inside = await readZip(f, (name) => !!critiqueExtension(name));
+        for (const x of inside) files.push(new File([x.blob], x.name));
+        if (inside.length === 0) setZipError(`There are no recordings in ${f.name}.`);
+      } catch (e) {
+        setZipError(e instanceof Error ? e.message : `Couldn't open ${f.name}.`);
+      }
+    }
+    const list = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     setRows(
       list.map((file) => {
         const bad = critiqueFileProblem(file.name, file.size);
@@ -72,9 +87,11 @@ export function CritiqueBulkUpload({ entries }: { entries: Entry[] }) {
           <span className={label}>Adjudicator (optional)</span>
           <input className={input} value={adjudicator} onChange={(e) => setAdjudicator(e.target.value)} placeholder="e.g. Ms Smith" disabled={running} />
         </label>
-        <input ref={inputRef} type="file" multiple accept=".mp3,.m4a,.wav,.webm,audio/*" className="sr-only" onChange={(e) => e.target.files && choose(e.target.files)} />
+        <input ref={inputRef} type="file" multiple accept=".zip,.mp3,.m4a,.wav,.webm,audio/*,application/zip" className="sr-only" onChange={(e) => { const picked = [...(e.target.files ?? [])]; e.target.value = ""; if (picked.length) void choose(picked); }} />
         <button type="button" className={buttonSecondary} disabled={running} onClick={() => inputRef.current?.click()}>Choose recordings…</button>
       </div>
+
+      {zipError && <p role="alert" className="text-sm text-red-700">{zipError}</p>}
 
       {rows.length > 0 && (
         <>

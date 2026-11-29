@@ -42,7 +42,10 @@
 ### Venue tools
 - [x] Music playback (sound desk), offline: installable web app at /player (see Done)
 - [ ] Rick: try the Sound Desk player on the sound-desk Windows laptop and on an iPad (install it, load a music zip, then turn Wi-Fi off and play)
-- [ ] Voice critique recording (adjudicator), offline, with scores
+- [x] Voice critique recording (adjudicator), offline: Inspire MediaCritique at /critique (see Done)
+- [ ] Rick: try Inspire MediaCritique on the adjudicator's Windows laptop and on an iPad (install it, load the program CSV, turn Wi-Fi off, record a few, export, upload the zip on the Critiques tab)
+- [ ] Critique scores into the portal: import Scores.csv from the recorder's zip, organisers only (needs a new table)
+- [ ] MediaCritique: "Upload to portal" button inside the recorder when online
 
 ### Ideas noticed along the way
 - [ ] Sound Desk: choose the sound output (e.g. USB sound card) inside the app on Windows; on iPad it's chosen in Control Centre
@@ -57,6 +60,8 @@
 ## In Progress
 
 ## Done
+
+- [x] 2026-11-29 – Inspire MediaCritique (offline, installable web app at /critique): loads the portal's program CSV (names, items, sections, sessions only), Record/Stop per competitor saved on the device every second (recovered after a crash or closed tab), microphone picker and level meter, optional whole-session backup recording, Add competitor for late entries, score box, Export recordings zip ("12A - Jane Jones.webm" + Scores.csv). The Critiques tab's bulk upload now accepts that zip, and the tab links to the recorder; 9 recorder tests
 
 - [x] 2026-11-28 – Player renamed "Inspire MediaPlay" (title, heading, app name; "MediaPlay" under the icon)
 - [x] 2026-11-28 – Sound Desk: music check on import: every song (list and USB) is opened and measured; empty, unplayable or very short (under 5 s) songs are highlighted red, and a "Music check" box under the USB panel lists them

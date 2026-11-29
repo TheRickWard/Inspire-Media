@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inspire MediaCritique</title>
+  <meta name="description" content="Offline voice critique recorder for adjudicators at Inspire competitions.">
+  <meta name="theme-color" content="#5e3a98">
+  <link rel="manifest" href="/critique/manifest.json">
+  <link rel="icon" href="/critique/icon-192.png">
+  <link rel="apple-touch-icon" href="/critique/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Critique">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/critique/style.css">
+</head>
+<body>
+  <header class="top">
+    <img src="/critique/icon-192.png" alt="" class="logo">
+    <div class="title">
+      <h1>Inspire MediaCritique</h1>
+      <p id="listName" class="muted">No competitors loaded</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="loadBtn" class="btn">Load program</button>
+      <button type="button" id="addBtn" class="btn btn-quiet">Add competitor</button>
+      <button type="button" id="exportBtn" class="btn btn-quiet" disabled>Export recordings</button>
+      <button type="button" id="clearBtn" class="btn btn-quiet" disabled>Clear all</button>
+    </div>
+    <input type="file" id="loadInput" accept=".csv,text/csv" hidden>
+  </header>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <form id="addForm" class="add" hidden>
+    <h2>Add a Competitor</h2>
+    <p class="muted small">For a late entry who isn't on the list. Leave the item number empty if they don't have one yet.</p>
+    <div class="add-fields">
+      <label>Item number <input id="addItem" maxlength="12" autocomplete="off" placeholder="e.g. 12B"></label>
+      <label class="grow">Competitor name <input id="addName" maxlength="120" autocomplete="off" required></label>
+      <label class="grow">Section <input id="addSection" maxlength="120" autocomplete="off"></label>
+    </div>
+    <div class="add-actions">
+      <button type="submit" class="btn">Add</button>
+      <button type="button" id="addCancel" class="btn btn-quiet">Cancel</button>
+    </div>
+  </form>
+
+  <section class="deck" aria-label="Recorder">
+    <div class="now" id="now">
+      <p class="label" id="nowLabel">Ready</p>
+      <p class="now-title" id="nowTitle">Choose a competitor below</p>
+      <p class="now-detail muted" id="nowDetail"></p>
+      <p class="timer" id="timer">0:00</p>
+      <div class="controls">
+        <button type="button" id="recBtn" class="big big-rec" disabled>● Record</button>
+        <button type="button" id="stopBtn" class="big big-stop" disabled>■ Stop</button>
+        <button type="button" id="nextBtn" class="big big-quiet" disabled>Next ›</button>
+      </div>
+      <label class="score-box">Score
+        <input id="scoreInput" inputmode="decimal" maxlength="10" autocomplete="off" disabled placeholder="–">
+      </label>
+    </div>
+    <div class="side">
+      <label class="field">Microphone
+        <select id="micSelect"><option value="">Default microphone</option></select>
+      </label>
+      <div>
+        <p class="label">Microphone level</p>
+        <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+        <p class="small muted" id="micStatus">Microphone not started yet.</p>
+        <button type="button" id="micBtn" class="btn btn-quiet btn-small">Start microphone</button>
+      </div>
+      <label class="field">Adjudicator
+        <input id="adjInput" maxlength="80" autocomplete="off" placeholder="e.g. Ms Smith">
+      </label>
+      <div class="backup" id="backupBox">
+        <p class="label">Backup recording</p>
+        <p class="small muted" id="backupStatus">Records everything, start to finish, in case a critique goes wrong.</p>
+        <div class="backup-actions">
+          <button type="button" id="backupBtn" class="btn btn-quiet btn-small">Start backup</button>
+          <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save backups</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div id="empty" class="empty">
+      <h2>How to Use</h2>
+      <ol>
+        <li>On the portal, open the competition and tap <strong>Download program CSV</strong>. Do this before the event, while you have internet.</li>
+        <li>Here, tap <strong>Load program</strong> and choose that file. Everything stays on this device, so the recorder works with no internet.</li>
+        <li>Choose your microphone and check the level bar moves when you speak.</li>
+        <li>Tap <strong>Start backup</strong> if you want a safety recording of the whole session.</li>
+        <li>Tap a competitor, then <strong>Record</strong>, and <strong>Stop</strong> when you finish. Type a score if you're giving one.</li>
+        <li>After the session, tap <strong>Export recordings</strong> and upload the zip on the portal's <strong>Critiques</strong> tab.</li>
+      </ol>
+      <p class="muted small">Tip: add this page to the home screen (iPad: Share › Add to Home Screen. Windows: the install icon in the address bar) so it opens like an app.</p>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <select id="sessionSelect" aria-label="Session"><option value="">All sessions</option></select>
+      <input id="searchInput" type="search" placeholder="Search name, item or section" autocomplete="off">
+      <span class="muted" id="progressText"></span>
+    </div>
+    <ul id="list" class="list"></ul>
+  </main>
+
+  <footer class="foot muted">
+    <span id="storage">Recordings are saved on this device as you go.</span>
+    <span>Inspire MediaCritique works offline once opened.</span>
+  </footer>
+
+  <audio id="audio" preload="none"></audio>
+  <script type="module" src="/critique/app.mjs"></script>
+</body>
+</html>

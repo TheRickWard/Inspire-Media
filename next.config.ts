@@ -4,9 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // The sound-desk player is a set of plain files in public/player/.
+  // The sound-desk player and the critique recorder are plain files in public/player/ and public/critique/.
   async redirects() {
-    return [{ source: "/player", destination: "/player/index.html", permanent: false }];
+    return [
+      { source: "/player", destination: "/player/index.html", permanent: false },
+      { source: "/critique", destination: "/critique/index.html", permanent: false },
+    ];
   },
   turbopack: {
     rules: {
