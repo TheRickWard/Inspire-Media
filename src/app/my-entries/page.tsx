@@ -7,7 +7,7 @@ import { formatFileSize } from "@/lib/music";
 import { musicPlayLinks } from "@/app/music/actions";
 import { critiqueLinks } from "@/app/critiques/actions";
 import { MusicUpload } from "@/components/MusicUpload";
-import { card, h1, h2, link, muted } from "@/components/ui";
+import { buttonSecondary, card, h1, h2, link, muted } from "@/components/ui";
 
 async function MyEntries() {
   const user = await requireUser();
@@ -62,8 +62,17 @@ async function MyEntries() {
         return (
           <section key={event.id} className={`${card} space-y-3`}>
             <div>
-              <h2 className={h2}>{event.name}</h2>
-              <p className="text-sm text-slate-700">{formatDateRange(event.starts_on, event.ends_on)}</p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className={h2}>{event.name}</h2>
+                  <p className="text-sm text-slate-700">{formatDateRange(event.starts_on, event.ends_on)}</p>
+                </div>
+                {event.schedule_public ? (
+                  <a href={`/events/${event.id}/program?print=1`} target="_blank" rel="noopener" className={buttonSecondary}>Print program</a>
+                ) : (
+                  <p className={muted}>Program not published yet</p>
+                )}
+              </div>
               <p className={`text-sm ${closed ? "text-red-700" : missing ? "font-medium text-amber-700" : "text-emerald-700"}`}>
                 {closed
                   ? "Music uploads have closed. Contact the organiser if something needs changing."
