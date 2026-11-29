@@ -78,7 +78,7 @@ async function Dashboard() {
                 </div>
                 {ev.schedule_public ? (
                   <div className="flex flex-wrap gap-2">
-                    <Link href={`/events/${ev.id}/program`} className={buttonSecondary}>View program</Link>
+                    <Link href={`/events/${ev.id}/program`} target="_blank" rel="noopener" className={buttonSecondary}>View program</Link>
                     <a href={`/events/${ev.id}/program?print=1`} target="_blank" rel="noopener" className={button}>Print program</a>
                   </div>
                 ) : (
