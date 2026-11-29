@@ -8,6 +8,7 @@
 - [ ] Rick: in Supabase > Authentication > URL Configuration, set Site URL to the live address and add https://inspire-media-tau.vercel.app/** to Redirect URLs (needed for reset links)
 - [ ] Have the Privacy and terms page checked; add CONTACT_EMAIL in Vercel
 - [ ] Set up a custom email sender in Supabase (the built-in one only sends a few emails an hour)
+- [ ] Rick to run `20261129060000_sponsor_logo_grant.sql` (fixes the sponsor logo save)
 - [ ] Switch Square and PayPal to live keys
 
 ### Portal stage 2 – Entries, cart, payments and receipts
