@@ -171,5 +171,5 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 **Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").
 
 ## 2026-11-29 – Section sponsors ("Brought to you by")
-**Decision:** Each section can have an optional sponsor name and/or sponsor logo (Sections & Sessions tab, inside each section). When either is set, the printable programs show "Brought to you by" with the logo and name at the bottom right of that section. Sections with neither show nothing extra. Organisers and staff of the competition can change them. Sponsor logos are public images in the "logos" bucket. Copying a section doesn't copy its sponsor.
+**Decision:** Each section can have an optional sponsor name and/or sponsor logo (Sections & Sessions tab, inside each section). When either is set, the printable programs show "Brought to you by" with the logo and name at the bottom right of that section, level with the last competitor when the right-hand column is free (otherwise just below the list), on one line. Sections with neither show nothing extra. Organisers and staff of the competition can change them. Sponsor logos are public images in the "logos" bucket. Copying a section doesn't copy its sponsor.
 **Why:** Rick asked (29 Nov); some sections will be sponsored.

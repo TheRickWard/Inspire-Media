@@ -114,31 +114,39 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
               {s.sections.map((sec, i) => (
                 <div key={`${sec.code}-${i}`} className="break-inside-avoid">
                   <h3 className="border-b-2 border-slate-400 pb-1 text-base font-semibold text-brand-ink">{sectionLabel(sec, { prefix: true })}</h3>
-                  {/* At most 6 competitors down; more go into columns to the right, to keep the program short. */}
-                  <div className="mt-1 grid grid-cols-3 gap-x-6 text-sm">
-                    {columnsOf(sec.entries, ROWS_PER_COLUMN).map((col, c) => (
-                      <ol key={c} className="list-none">
-                        {col.map((e, j) => (
-                          <li key={j} className="flex gap-2 py-0.5">
-                            <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
-                            <span>{e.performer_name || e.studio_name}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    ))}
-                  </div>
                   {(() => {
+                    const columns = columnsOf(sec.entries, ROWS_PER_COLUMN);
                     const sponsor = sec.entries[0]?.sections;
                     const sponsorName = sponsor?.sponsor_name?.trim();
                     const sponsorLogo = sponsor?.sponsor_logo_path ? supabase.storage.from("logos").getPublicUrl(sponsor.sponsor_logo_path).data.publicUrl : null;
-                    if (!sponsorName && !sponsorLogo) return null;
-                    return (
-                      <div className="mt-1 flex items-center justify-end gap-2 text-xs text-slate-600">
-                        <span className="italic">Brought to you by</span>
+                    const sponsorBox = (sponsorName || sponsorLogo) && (
+                      <div className="flex shrink-0 items-end justify-end gap-2 text-xs text-slate-600">
+                        <span className="whitespace-nowrap italic">Brought to you by</span>
                         {/* eslint-disable-next-line @next/next/no-img-element -- sponsor's uploaded logo, any size */}
                         {sponsorLogo && <img src={sponsorLogo} alt={sponsorName || "Sponsor"} className="h-10 w-auto max-w-40 object-contain" />}
-                        {sponsorName && <span className="font-semibold text-slate-800">{sponsorName}</span>}
+                        {sponsorName && <span className="whitespace-nowrap font-semibold text-slate-800">{sponsorName}</span>}
                       </div>
+                    );
+                    // The sponsor sits level with the last competitor, in the right-hand column when it's free; otherwise just below.
+                    const besideList = sponsorBox && columns.length < 3;
+                    return (
+                      <>
+                        {/* At most 6 competitors down; more go into columns to the right, to keep the program short. */}
+                        <div className={`mt-1 grid grid-cols-3 gap-x-6 text-sm ${besideList ? "items-end" : ""}`}>
+                          {columns.map((col, c) => (
+                            <ol key={c} className="list-none self-start">
+                              {col.map((e, j) => (
+                                <li key={j} className="flex gap-2 py-0.5">
+                                  <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
+                                  <span>{e.performer_name || e.studio_name}</span>
+                                </li>
+                              ))}
+                            </ol>
+                          ))}
+                          {besideList && <div className={`${columns.length === 1 ? "col-start-2 col-span-2" : "col-start-3"} row-start-1 flex min-w-0 justify-end self-end`}>{sponsorBox}</div>}
+                        </div>
+                        {sponsorBox && !besideList && <div className="mt-1">{sponsorBox}</div>}
+                      </>
                     );
                   })()}
                   {placings && (
