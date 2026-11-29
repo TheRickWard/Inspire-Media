@@ -119,7 +119,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
                     {columnsOf(sec.entries, ROWS_PER_COLUMN).map((col, c) => (
                       <ol key={c} className="list-none">
                         {col.map((e, j) => (
-                          <li key={j} className="flex gap-2 border-b border-slate-100 py-0.5 last:border-0">
+                          <li key={j} className="flex gap-2 py-0.5">
                             <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
                             <span>{e.performer_name || e.studio_name}</span>
                           </li>
