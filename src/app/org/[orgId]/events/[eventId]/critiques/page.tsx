@@ -46,7 +46,7 @@ async function Critiques({ params }: { params: Promise<{ orgId: string; eventId:
       </div>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Release to competitors</h2>
+        <h2 className={h2}>Release to Competitors</h2>
         <p className="text-sm text-slate-600">Critiques stay private until you release them. Then each competitor can play and download their own under <span className="font-medium">My entries</span>.</p>
         <ActionForm
           action={setCritiqueRelease.bind(null, eventId, null, !eventReleased)}
@@ -82,7 +82,7 @@ async function Critiques({ params }: { params: Promise<{ orgId: string; eventId:
       </section>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Upload recordings</h2>
+        <h2 className={h2}>Upload Recordings</h2>
         <p className="text-sm text-slate-600">
           Choose many recordings at once. Each file is matched to an entry by the item number at the start of its name, for example <span className="font-mono text-xs">12A.mp3</span> or <span className="font-mono text-xs">012A - Jane Jones.m4a</span>. You&apos;ll see the matches before anything uploads. MP3, M4A, WAV or WebM, up to 20 MB each.
         </p>
@@ -94,7 +94,7 @@ async function Critiques({ params }: { params: Promise<{ orgId: string; eventId:
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className={h2}>Every entry</h2>
+          <h2 className={h2}>Every Entry</h2>
           <p className={muted}>Play a critique to check it&apos;s on the right entry. Use &quot;Add critique&quot; for one that&apos;s missing.</p>
         </div>
         {rows.length === 0 ? (

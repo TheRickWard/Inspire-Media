@@ -38,7 +38,7 @@ async function Cart({ searchParams }: { searchParams: Promise<{ payment?: string
     <div className="space-y-6">
       <div>
         <p className={muted}><Link href="/dashboard" className={link}>Dashboard</Link> /</p>
-        <h1 className={h1}>Your cart</h1>
+        <h1 className={h1}>Your Cart</h1>
         <p className="text-sm text-slate-600">Entries for all your competitions, paid together. Each competition gets its own receipt.</p>
       </div>
 

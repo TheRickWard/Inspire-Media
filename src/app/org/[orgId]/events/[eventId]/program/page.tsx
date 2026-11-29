@@ -33,7 +33,7 @@ async function Program({ params }: { params: Promise<{ orgId: string; eventId: s
 
       {(entries ?? []).length > 0 && (
         <section className={`${card} space-y-3`}>
-          <h2 className={h2}>Item numbers</h2>
+          <h2 className={h2}>Item Numbers</h2>
           <p className="text-sm text-slate-600">
             {unnumbered === 0
               ? "Every entry has an item number."
@@ -73,7 +73,7 @@ async function Program({ params }: { params: Promise<{ orgId: string; eventId: s
         </div>
       ) : (
         <section className={card}>
-          <h2 className={h2}>Add a late entry</h2>
+          <h2 className={h2}>Add a Late Entry</h2>
           <p className={`${muted} mb-3`}>It goes at the end of its section. Use the arrows to move it.</p>
           <ActionForm action={addLateEntry.bind(null, eventId)} submitLabel="Add late entry" pendingLabel="Adding…" className="grid gap-3 sm:grid-cols-6 sm:items-end">
             <div className="sm:col-span-2">

@@ -23,7 +23,7 @@ async function Dashboard() {
 
       {user.isPlatformAdmin && (
         <section className={card}>
-          <h2 className={h2}>Inspire Media admin</h2>
+          <h2 className={h2}>Inspire Media Admin</h2>
           <p className="mt-1 text-sm text-slate-600">Set up organisers and give people access.</p>
           <Link href="/admin" className={`${link} mt-2 inline-block text-sm font-medium`}>Open admin →</Link>
         </section>
@@ -31,7 +31,7 @@ async function Dashboard() {
 
       {orgs.length > 0 && (
         <section className="space-y-3">
-          <h2 className={h2}>Your organisations</h2>
+          <h2 className={h2}>Your Organisations</h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {orgs.map((o) => (
               <li key={o.id} className={card}>
@@ -45,19 +45,19 @@ async function Dashboard() {
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className={card}>
-          <h2 className={h2}>My dancers</h2>
+          <h2 className={h2}>My Dancers</h2>
           <p className="mt-1 text-sm text-slate-600">Add your dancers once, then enter them in any competition.</p>
           <Link href="/dancers" className={`${link} mt-2 inline-block text-sm font-medium`}>Manage dancers →</Link>
         </div>
         <div className={card}>
-          <h2 className={h2}>Enter a competition</h2>
+          <h2 className={h2}>Enter a Competition</h2>
           <p className="mt-1 text-sm text-slate-600">See which competitions are taking entries and fill your cart.</p>
           <Link href="/enter" className={`${link} mt-2 inline-block text-sm font-medium`}>Enter now →</Link>
         </div>
       </section>
 
       <section className={card}>
-        <h2 className={h2}>My entries and receipts</h2>
+        <h2 className={h2}>My Entries and Receipts</h2>
         <p className="mt-1 text-sm text-slate-600">Upload music for each paid entry, listen to and download adjudicators&apos; critiques, and print receipts.</p>
         <div className="mt-2 flex flex-wrap gap-4 text-sm font-medium">
           <Link href="/my-entries" className={link}>My entries, music and critiques →</Link>

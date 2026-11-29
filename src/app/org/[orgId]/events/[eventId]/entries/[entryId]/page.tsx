@@ -21,7 +21,7 @@ async function EditEntry({ params }: { params: Promise<{ orgId: string; eventId:
     <div className="max-w-2xl space-y-6">
       <div>
         <p className={muted}><Link href={back} className={link}>{event.name} – Program</Link> /</p>
-        <h1 className={h1}>Edit item {entry.item_number ?? "(not numbered yet)"}</h1>
+        <h1 className={h1}>Edit Item {entry.item_number ?? "(not numbered yet)"}</h1>
       </div>
       <div className={card}>
         <ActionForm action={updateEntry.bind(null, orgId, eventId, entryId)} submitLabel="Save">

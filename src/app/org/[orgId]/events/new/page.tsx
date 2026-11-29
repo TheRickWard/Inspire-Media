@@ -13,7 +13,7 @@ async function NewEvent({ params }: { params: Promise<{ orgId: string }> }) {
     <div className="max-w-3xl space-y-6">
       <div>
         <p className={muted}><Link href={`/org/${orgId}`} className={link}>{org.name}</Link> /</p>
-        <h1 className={h1}>New event</h1>
+        <h1 className={h1}>New Event</h1>
       </div>
       <div className={card}>
         <ActionForm action={createEvent.bind(null, orgId)} submitLabel="Create event" pendingLabel="Creating…">

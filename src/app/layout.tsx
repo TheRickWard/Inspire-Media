@@ -18,7 +18,7 @@ async function AccountLinks() {
       <div className="flex items-center gap-4 text-sm font-medium">
         <Link href="/login" className="hover:underline">Sign in</Link>
         <Link href="/signup" className="rounded-md bg-brand-purple px-3 py-1.5 font-medium text-white hover:bg-brand-purple-dark">
-          Create account
+          Create Account
         </Link>
       </div>
     );
@@ -38,7 +38,7 @@ async function AccountLinks() {
         </Link>
       )}
       {user.isPlatformAdmin && <Link href="/admin" className="hover:underline">Admin</Link>}
-      <Link href="/dashboard" className="hover:underline">My dashboard</Link>
+      <Link href="/dashboard" className="hover:underline">My Dashboard</Link>
       <span className="hidden text-slate-500 sm:inline">{user.fullName || user.email}</span>
       <form action="/auth/signout" method="post">
         <button className="hover:underline">Sign out</button>
@@ -65,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 print:max-w-none print:p-0">{children}</main>
         <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500 print:hidden">
           Inspire Media competition portal ·{" "}
-          <Link href="/privacy" className="underline-offset-2 hover:underline">Privacy and terms</Link>
+          <Link href="/privacy" className="underline-offset-2 hover:underline">Privacy and Terms</Link>
         </footer>
       </body>
     </html>

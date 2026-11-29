@@ -48,7 +48,7 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
       </section>
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div className="p-5 pb-2"><h2 className={h2}>By section</h2></div>
+        <div className="p-5 pb-2"><h2 className={h2}>By Section</h2></div>
         {sections.length === 0 ? (
           <p className={`${muted} px-5 pb-5`}>No entries yet.</p>
         ) : (
@@ -81,7 +81,7 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="p-5 pb-2">
-          <h2 className={h2}>By studio</h2>
+          <h2 className={h2}>By Studio</h2>
           <p className={muted}>Fees are what was paid online; imported entries show $0.00. <Link href={`/org/${orgId}/events/${eventId}/payments`} className={link}>See payments</Link></p>
         </div>
         {studios.length === 0 ? (

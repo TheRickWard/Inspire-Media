@@ -107,7 +107,7 @@ async function Payments({ params }: { params: Promise<{ orgId: string; eventId: 
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="p-5 pb-2">
-          <h2 className={h2}>Not paid yet</h2>
+          <h2 className={h2}>Not Paid Yet</h2>
           <p className={muted}>Carts with entries that haven&apos;t been paid. These are not in your program. You may want to send a reminder before entries close.</p>
         </div>
         {unpaid.length === 0 ? (
