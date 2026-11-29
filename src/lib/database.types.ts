@@ -351,14 +351,14 @@ isOneToOne: false
                   ]
                 },"sections": {
                   Row: {
-                    "age_group": string,"code": string | null,"created_at": string,"entry_fee_cents": number,"event_id": string,"genre": string,"id": string,"max_age": number | null,"max_dancers": number | null,"min_age": number | null,"min_dancers": number,"name": string,"position": number,"session_id": string | null
+                    "age_group": string,"code": string | null,"created_at": string,"entry_fee_cents": number,"event_id": string,"genre": string,"id": string,"max_age": number | null,"max_dancers": number | null,"min_age": number | null,"min_dancers": number,"name": string,"position": number,"session_id": string | null,"sponsor_logo_path": string | null,"sponsor_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id": string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name": string,"position"?: number,"session_id"?: string | null
+                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id": string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name": string,"position"?: number,"session_id"?: string | null,"sponsor_logo_path"?: string | null,"sponsor_name"?: string
                   }
                   Update: {
-                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id"?: string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name"?: string,"position"?: number,"session_id"?: string | null
+                    "age_group"?: string,"code"?: string | null,"created_at"?: string,"entry_fee_cents"?: number,"event_id"?: string,"genre"?: string,"id"?: string,"max_age"?: number | null,"max_dancers"?: number | null,"min_age"?: number | null,"min_dancers"?: number,"name"?: string,"position"?: number,"session_id"?: string | null,"sponsor_logo_path"?: string | null,"sponsor_name"?: string
                   }
                   Relationships: [
                     {

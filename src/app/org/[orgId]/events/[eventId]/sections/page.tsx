@@ -4,11 +4,13 @@ import { ActionForm } from "@/components/ActionForm";
 import { EventNav } from "@/components/EventNav";
 import { describeAges, formatDate, formatMoney, sectionLabel } from "@/lib/format";
 import { buttonSmall, card, h2, input, label, muted } from "@/components/ui";
+import { finishSponsorLogoUpload, prepareSponsorLogoUpload, removeSponsorLogo } from "@/app/org/logo-actions";
+import { LogoUpload } from "@/components/LogoUpload";
 import { copySection, createSection, createSession, deleteSection, deleteSession, updateSection } from "@/app/org/program-actions";
 
 type SessionOption = { id: string; name: string };
 
-function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values?: { code: string | null; name: string; session_id: string | null; genre: string; age_group: string; entry_fee_cents: number; min_age: number | null; max_age: number | null; min_dancers: number; max_dancers: number | null } }) {
+function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values?: { code: string | null; name: string; session_id: string | null; genre: string; age_group: string; sponsor_name: string; entry_fee_cents: number; min_age: number | null; max_age: number | null; min_dancers: number; max_dancers: number | null } }) {
   return (
     <>
       <div className="sm:col-span-1">
@@ -54,6 +56,10 @@ function SectionInputs({ sessions, values }: { sessions: SessionOption[]; values
           <input name="max_dancers" inputMode="numeric" aria-label="Maximum dancers" defaultValue={values?.max_dancers ?? ""} placeholder="e.g. 1 for solos" className={input} />
         </div>
       </div>
+      <div className="sm:col-span-6">
+        <label className={label}>Sponsor: &quot;Brought to you by&quot; (optional)</label>
+        <input name="sponsor_name" maxLength={200} defaultValue={values?.sponsor_name ?? ""} placeholder="e.g. Smith's Dancewear. Leave blank if this section has no sponsor" className={input} />
+      </div>
     </>
   );
 }
@@ -63,7 +69,7 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
   const { supabase, org, event } = await loadManagedEvent(orgId, eventId);
   const [{ data: sessions }, { data: sections }, { data: orgEvents }] = await Promise.all([
     supabase.from("event_sessions").select("id, name, session_date, starts_at").eq("event_id", eventId).order("position"),
-    supabase.from("sections").select("id, code, name, session_id, genre, age_group, entry_fee_cents, min_age, max_age, min_dancers, max_dancers, entries(count)").eq("event_id", eventId).order("position"),
+    supabase.from("sections").select("id, code, name, session_id, genre, age_group, sponsor_name, sponsor_logo_path, entry_fee_cents, min_age, max_age, min_dancers, max_dancers, entries(count)").eq("event_id", eventId).order("position"),
     supabase.from("events").select("id, name, starts_on").eq("organisation_id", orgId).order("starts_on", { ascending: false }),
   ]);
   const sessionOptions = (sessions ?? []).map((s) => ({ id: s.id, name: s.name }));
@@ -114,6 +120,18 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
               <ActionForm action={updateSection.bind(null, s.id)} submitLabel="Save section" className="grid gap-3 sm:grid-cols-6 sm:items-end">
                 <SectionInputs sessions={sessionOptions} values={s} />
               </ActionForm>
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                <span className={label}>Sponsor logo (optional)</span>
+                <div className="flex flex-wrap items-center gap-3">
+                  {s.sponsor_logo_path && (
+                    // eslint-disable-next-line @next/next/no-img-element -- sponsor's uploaded logo, any size
+                    <img src={supabase.storage.from("logos").getPublicUrl(s.sponsor_logo_path).data.publicUrl} alt="Sponsor logo" className="h-12 w-auto max-w-48 rounded border border-slate-200 object-contain p-1" />
+                  )}
+                  <LogoUpload small hasLogo={!!s.sponsor_logo_path} prepare={prepareSponsorLogoUpload.bind(null, s.id)} finish={finishSponsorLogoUpload.bind(null, s.id)} />
+                  {s.sponsor_logo_path && <ActionForm action={removeSponsorLogo.bind(null, s.id)} submitLabel="Remove logo" pendingLabel="Removing…" className="" buttonClassName={buttonSmall} />}
+                </div>
+                <p className={muted}>Printed with &quot;Brought to you by&quot; at the bottom right of this section on the printable programs. PNG, JPG or WebP, up to 2 MB.</p>
+              </div>
               <ActionForm action={copySection.bind(null, s.id)} submitLabel="Copy section" pendingLabel="Copying…" className="flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3" buttonClassName={buttonSmall}>
                 <label className="min-w-56 flex-1">
                   <span className={label}>Copy this section to</span>

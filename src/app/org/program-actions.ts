@@ -138,6 +138,7 @@ const sectionSchema = z.object({
   session_id: z.string().transform((v) => (v === "" ? null : v)).pipe(z.uuid().nullable()),
   genre: text(100),
   age_group: text(100),
+  sponsor_name: text(200),
   entry_fee: z
     .string()
     .trim()
@@ -154,6 +155,7 @@ function readSection(formData: FormData) {
     session_id: get("session_id"),
     genre: get("genre"),
     age_group: get("age_group"),
+    sponsor_name: get("sponsor_name"),
     entry_fee: get("entry_fee"),
     min_age: get("min_age"),
     max_age: get("max_age"),

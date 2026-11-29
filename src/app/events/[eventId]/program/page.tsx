@@ -45,7 +45,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
 
   const { data: entries } = await supabase
     .from("entries")
-    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, event_sessions(id, name, session_date, starts_at, position))")
+    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, sponsor_name, sponsor_logo_path, event_sessions(id, name, session_date, starts_at, position))")
     .eq("event_id", eventId)
     .order("position");
   const sessions = groupProgram(entries ?? []);
@@ -82,9 +82,9 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
         {logo && (
           <thead>
             <tr>
-              <td className="pb-3">
+              <td className="pb-0">
                 {/* eslint-disable-next-line @next/next/no-img-element -- organiser's uploaded logo, any size */}
-                <img src={logo} alt="" className="h-16 w-auto max-w-[45%] object-contain object-left" />
+                <img src={logo} alt="" className="ml-6 h-24 w-auto max-w-[60%] object-contain object-left" />
               </td>
             </tr>
           </thead>
@@ -92,7 +92,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
         <tbody>
           <tr>
             <td className="space-y-6 p-0">
-          <header className="border-b-2 border-brand-ink pb-3 text-center">
+          <header className={`border-b-2 border-brand-ink pb-3 text-center ${logo ? "-mt-3" : ""}`}>
             <h1 className="text-2xl font-bold text-brand-ink">{event.name}</h1>
             <p className="text-slate-700">{formatDateRange(event.starts_on, event.ends_on)}</p>
             {event.venue_name && <p className="text-sm text-slate-600">{event.venue_name}{event.venue_address && `, ${event.venue_address}`}</p>}
@@ -114,19 +114,41 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
               {s.sections.map((sec, i) => (
                 <div key={`${sec.code}-${i}`} className="break-inside-avoid">
                   <h3 className="border-b-2 border-slate-400 pb-1 text-base font-semibold text-brand-ink">{sectionLabel(sec, { prefix: true })}</h3>
-                  {/* At most 6 competitors down; more go into columns to the right, to keep the program short. */}
-                  <div className="mt-1 grid grid-cols-3 gap-x-6 text-sm">
-                    {columnsOf(sec.entries, ROWS_PER_COLUMN).map((col, c) => (
-                      <ol key={c} className="list-none">
-                        {col.map((e, j) => (
-                          <li key={j} className="flex gap-2 py-0.5">
-                            <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
-                            <span>{e.performer_name || e.studio_name}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    ))}
-                  </div>
+                  {(() => {
+                    const columns = columnsOf(sec.entries, ROWS_PER_COLUMN);
+                    const sponsor = sec.entries[0]?.sections;
+                    const sponsorName = sponsor?.sponsor_name?.trim();
+                    const sponsorLogo = sponsor?.sponsor_logo_path ? supabase.storage.from("logos").getPublicUrl(sponsor.sponsor_logo_path).data.publicUrl : null;
+                    const sponsorBox = (sponsorName || sponsorLogo) && (
+                      <div className="flex shrink-0 items-end justify-end gap-2 text-xs text-slate-600">
+                        <span className="whitespace-nowrap italic">Brought to you by</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- sponsor's uploaded logo, any size */}
+                        {sponsorLogo && <img src={sponsorLogo} alt={sponsorName || "Sponsor"} className="h-10 w-auto max-w-40 object-contain" />}
+                        {sponsorName && <span className="whitespace-nowrap font-semibold text-slate-800">{sponsorName}</span>}
+                      </div>
+                    );
+                    // The sponsor sits level with the last competitor, in the right-hand column when it's free; otherwise just below.
+                    const besideList = sponsorBox && columns.length < 3;
+                    return (
+                      <>
+                        {/* At most 6 competitors down; more go into columns to the right, to keep the program short. */}
+                        <div className={`mt-1 grid grid-cols-3 gap-x-6 text-sm ${besideList ? "items-end" : ""}`}>
+                          {columns.map((col, c) => (
+                            <ol key={c} className="list-none self-start">
+                              {col.map((e, j) => (
+                                <li key={j} className="flex gap-2 py-0.5">
+                                  <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
+                                  <span>{e.performer_name || e.studio_name}</span>
+                                </li>
+                              ))}
+                            </ol>
+                          ))}
+                          {besideList && <div className={`${columns.length === 1 ? "col-start-2 col-span-2" : "col-start-3"} row-start-1 flex min-w-0 justify-end self-end`}>{sponsorBox}</div>}
+                        </div>
+                        {sponsorBox && !besideList && <div className="mt-1">{sponsorBox}</div>}
+                      </>
+                    );
+                  })()}
                   {placings && (
                     <div className="mt-2 grid grid-cols-5 gap-2 rounded border border-slate-400 p-2 text-sm">
                       {PLACINGS.map((place, k) => (

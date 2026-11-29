@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { formatDateRange } from "@/lib/format";
 import { button, buttonSmall, card, h1, h2, input, label, link, muted } from "@/components/ui";
 import { addMember, removeMember } from "@/app/org/actions";
-import { removeLogo } from "@/app/org/logo-actions";
+import { finishLogoUpload, prepareLogoUpload, removeLogo } from "@/app/org/logo-actions";
 import { LogoUpload } from "@/components/LogoUpload";
 
 async function Organisation({ params }: { params: Promise<{ orgId: string }> }) {
@@ -57,7 +57,7 @@ async function Organisation({ params }: { params: Promise<{ orgId: string }> }) 
         )}
         {isOwner ? (
           <div className="flex flex-wrap items-center gap-3">
-            <LogoUpload orgId={orgId} hasLogo={!!org.logo_path} />
+            <LogoUpload hasLogo={!!org.logo_path} prepare={prepareLogoUpload.bind(null, orgId)} finish={finishLogoUpload.bind(null, orgId)} />
             {org.logo_path && <ActionForm action={removeLogo.bind(null, orgId)} submitLabel="Remove logo" pendingLabel="Removing…" className="" buttonClassName={buttonSmall} confirmText="Remove the logo from your printable programs?" />}
           </div>
         ) : (
