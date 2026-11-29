@@ -10,7 +10,6 @@ export type ProgramEntry = {
     code: string | null;
     name: string;
     position: number;
-    max_dancers?: number | null;
     event_sessions: { id: string; name: string; session_date: string | null; starts_at: string | null; position: number } | null;
   } | null;
 };
