@@ -5,6 +5,8 @@ import { ActionForm } from "@/components/ActionForm";
 import { formatDateRange } from "@/lib/format";
 import { button, buttonSmall, card, h1, h2, input, label, link, muted } from "@/components/ui";
 import { addMember, removeMember } from "@/app/org/actions";
+import { removeLogo } from "@/app/org/logo-actions";
+import { LogoUpload } from "@/components/LogoUpload";
 
 async function Organisation({ params }: { params: Promise<{ orgId: string }> }) {
   const { orgId } = await params;
@@ -42,6 +44,25 @@ async function Organisation({ params }: { params: Promise<{ orgId: string }> }) 
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className={`${card} space-y-3`}>
+        <h2 className={h2}>Company Logo</h2>
+        <p className={muted}>Printed at the top left of every page of your printable programs. PNG, JPG or WebP, up to 2 MB. A wide logo on a white or clear background works best.</p>
+        {org.logo_path ? (
+          // eslint-disable-next-line @next/next/no-img-element -- stored logo, any size
+          <img src={supabase.storage.from("logos").getPublicUrl(org.logo_path).data.publicUrl} alt={`${org.name} logo`} className="h-20 w-auto max-w-xs rounded border border-slate-200 object-contain p-2" />
+        ) : (
+          <p className="text-sm text-slate-600">No logo yet.</p>
+        )}
+        {isOwner ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <LogoUpload orgId={orgId} hasLogo={!!org.logo_path} />
+            {org.logo_path && <ActionForm action={removeLogo.bind(null, orgId)} submitLabel="Remove logo" pendingLabel="Removing…" className="" buttonClassName={buttonSmall} confirmText="Remove the logo from your printable programs?" />}
+          </div>
+        ) : (
+          <p className={muted}>Only owners can change the logo.</p>
+        )}
       </section>
 
       <section className={card}>

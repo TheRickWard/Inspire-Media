@@ -44,6 +44,10 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
             <Link href={`/events/${eventId}/program`} className={buttonSecondary}>Printable program</Link>
             <span className="text-sm text-slate-600">Running order by session and section, to print or save as PDF</span>
           </li>
+          <li className="flex flex-wrap items-center gap-3">
+            <Link href={`/events/${eventId}/program?placings=1`} className={buttonSecondary}>Program with placings</Link>
+            <span className="text-sm text-slate-600">For organisers and adjudicators: the program with 1st, 2nd, 3rd, HC, HC to fill in under each section</span>
+          </li>
         </ul>
       </section>
 

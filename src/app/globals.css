@@ -36,3 +36,13 @@ body {
     var(--color-brand-green)
   );
 }
+
+/* Printing (e.g. the printable program): white paper with a margin on every page. */
+@page {
+  margin: 12mm;
+}
+@media print {
+  body {
+    background: #fff;
+  }
+}

@@ -157,3 +157,11 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Headings in title case
 **Decision:** Page and section headings, the competition tabs, the header links and the Inspire MediaPlay headings use title case: every word starts with a capital, except small joining words (a, an, and, as, at, but, by, for, from, in, of, on, or, the, to, with) unless they're the first word. Buttons and ordinary sentences stay as they are. Names typed in by organisers (competitions, sections) are shown as typed.
 **Why:** Rick asked (29 Nov) for all headings to start with a capital letter, except joining words such as "and" and "to".
+
+## 2026-11-29 – Printable program: company logo, section titles, item numbers, placings version
+**Decision:**
+- Each organisation can upload a company logo (PNG, JPG or WebP, up to 2 MB) on its organisation page. Only owners (and Inspire admin) can change it. It's printed at the top left of every page of the printable program, and is a public image because it's printed on the program.
+- Each section's title sits in a header row above its competitors and is repeated if a section runs onto the next page. The columns are labelled "Item No.", "Competitor" and "Studio".
+- Organisers get a second version, "Program with placings" (Reports tab, or the button on the program). It has a 1st, 2nd, 3rd, HC, HC line to fill in under every section. Competitors and visitors can't open it.
+**Why:** Rick asked (29 Nov).
+**Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").

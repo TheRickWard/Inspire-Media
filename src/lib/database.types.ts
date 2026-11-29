@@ -291,14 +291,14 @@ isOneToOne: false
                   ]
                 },"organisations": {
                   Row: {
-                    "contact_email": string | null,"created_at": string,"id": string,"name": string
+                    "contact_email": string | null,"created_at": string,"id": string,"logo_path": string | null,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_email"?: string | null,"created_at"?: string,"id"?: string,"name": string
+                    "contact_email"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name": string
                   }
                   Update: {
-                    "contact_email"?: string | null,"created_at"?: string,"id"?: string,"name"?: string
+                    "contact_email"?: string | null,"created_at"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string
                   }
                   Relationships: [
                     
@@ -416,6 +416,9 @@ isOneToOne: false
                            },
 "entries_are_open":
 { Args: { "ev": string }; Returns: boolean
+                           },
+"event_logo_path":
+{ Args: { "ev": string }; Returns: string
                            },
 "finish_refund":
 { Args: { "p_error": string,"p_ok": boolean,"p_provider_refund_id": string,"p_refund": string }; Returns: undefined

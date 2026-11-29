@@ -10,7 +10,7 @@ import { createSupabase } from "@/lib/supabase/server";
 export async function loadOrganisation(orgId: string) {
   const user = await requireUser();
   const supabase = await createSupabase();
-  const { data: org } = await supabase.from("organisations").select("id, name, contact_email").eq("id", orgId).maybeSingle();
+  const { data: org } = await supabase.from("organisations").select("id, name, contact_email, logo_path").eq("id", orgId).maybeSingle();
   if (!org) notFound();
 
   const { data: me } = await supabase
