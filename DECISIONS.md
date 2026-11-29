@@ -173,3 +173,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Section sponsors ("Brought to you by")
 **Decision:** Each section can have an optional sponsor name and/or sponsor logo (Sections & Sessions tab, inside each section). When either is set, the printable programs show "Brought to you by" with the logo and name at the bottom right of that section, level with the last competitor when the right-hand column is free (otherwise just below the list), on one line. Sections with neither show nothing extra. Organisers and staff of the competition can change them. Sponsor logos are public images in the "logos" bucket. Copying a section doesn't copy its sponsor.
 **Why:** Rick asked (29 Nov); some sections will be sponsored.
+
+## 2026-11-29 – Print Program buttons on the Program page
+**Decision:** The organiser's Program page has a "Print Program" box with "Print program" and "Print program with placings". Each opens the printable program in a new tab and opens the print window straight away (`?print=1`), so it can be printed or saved as PDF.
+**Why:** Rick asked (29 Nov).
