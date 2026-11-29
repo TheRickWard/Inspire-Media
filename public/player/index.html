@@ -78,6 +78,12 @@
       </div>
     </div>
     <div class="side">
+      <div id="outputBox" class="output">
+        <label for="output">Sound output</label>
+        <select id="output"><option value="">Computer's default output</option></select>
+        <button type="button" id="outputNames" class="link-btn" hidden>Show device names</button>
+        <p id="outputNote" class="muted output-note" hidden></p>
+      </div>
       <label class="volume">
         <span>Volume <strong id="volumeValue">80%</strong></span>
         <input type="range" id="volume" min="0" max="100" step="1" value="80">

@@ -40,7 +40,6 @@
 - [ ] Voice critique recording (adjudicator), offline, with scores
 
 ### Ideas noticed along the way
-- [ ] Sound Desk: choose the sound output (e.g. USB sound card) inside the app on Windows; on iPad it's chosen in Control Centre
 - [ ] Ask competitors for a music title when they upload music (needs a database change)
 - [ ] Sound Desk: section headings in the list
 - [ ] Sound Desk: played log (what played when) saved as a spreadsheet
@@ -53,6 +52,7 @@
 
 ## Done
 
+- [x] 2026-11-29 – Inspire MediaPlay: "Sound output" picker (Windows, Edge/Chrome) remembered on the device; falls back to the default output if the chosen one is unplugged; iPad shows to use Control Centre
 - [x] 2026-11-28 – Player renamed "Inspire MediaPlay" (title, heading, app name; "MediaPlay" under the icon)
 - [x] 2026-11-28 – Sound Desk: music check on import: every song (list and USB) is opened and measured; empty, unplayable or very short (under 5 s) songs are highlighted red, and a "Music check" box under the USB panel lists them
 - [x] 2026-11-28 – Sound Desk: Scratch button on each song: greyed out and crossed through, can't be played, skipped by "Play next", Unscratch puts it back
