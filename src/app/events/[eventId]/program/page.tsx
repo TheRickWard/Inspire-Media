@@ -10,6 +10,14 @@ import { buttonSecondary, link, muted } from "@/components/ui";
 // The printable program. Anyone can see a published competition's program;
 // its organisers can also print a draft (the security rules decide).
 const PLACINGS = ["1st", "2nd", "3rd", "HC", "HC"];
+const ROWS_PER_COLUMN = 6;
+
+/** Split a section's competitors into columns of at most `rows`, filled top to bottom. */
+function columnsOf<T>(items: T[], rows: number): T[][] {
+  const cols: T[][] = [];
+  for (let i = 0; i < items.length; i += rows) cols.push(items.slice(i, i + rows));
+  return cols;
+}
 
 async function PrintableProgram({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ placings?: string }> }) {
   const { eventId } = await params;
@@ -105,32 +113,20 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
               </h2>
               {s.sections.map((sec, i) => (
                 <div key={`${sec.code}-${i}`} className="break-inside-avoid">
-                  {/* The section title is in the table's header, so it's repeated if a long section runs onto the next page. */}
-                  <table className="w-full table-fixed text-sm">
-                    <colgroup>
-                      <col className="w-20" />
-                      <col />
-                    </colgroup>
-                    <thead>
-                      <tr>
-                        <th colSpan={2} className="border-b-2 border-slate-400 pb-1 pt-1 text-left text-base font-semibold text-brand-ink">
-                          {sectionLabel(sec, { prefix: true })}
-                        </th>
-                      </tr>
-                      <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
-                        <th className="py-1 pr-2 font-medium">Item No.</th>
-                        <th className="py-1 pr-2 font-medium">Competitor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sec.entries.map((e, j) => (
-                        <tr key={j} className="border-b border-slate-100 last:border-0">
-                          <td className="py-1 pr-2 align-top font-semibold tabular-nums">{e.item_number ?? "–"}</td>
-                          <td className="py-1 pr-2 align-top">{e.performer_name || e.studio_name}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <h3 className="border-b-2 border-slate-400 pb-1 text-base font-semibold text-brand-ink">{sectionLabel(sec, { prefix: true })}</h3>
+                  {/* At most 6 competitors down; more go into columns to the right, to keep the program short. */}
+                  <div className="mt-1 grid grid-cols-3 gap-x-6 text-sm">
+                    {columnsOf(sec.entries, ROWS_PER_COLUMN).map((col, c) => (
+                      <ol key={c} className="list-none">
+                        {col.map((e, j) => (
+                          <li key={j} className="flex gap-2 border-b border-slate-100 py-0.5 last:border-0">
+                            <span className="w-10 shrink-0 font-semibold tabular-nums">{e.item_number ?? "–"}</span>
+                            <span>{e.performer_name || e.studio_name}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    ))}
+                  </div>
                   {placings && (
                     <div className="mt-2 grid grid-cols-5 gap-2 rounded border border-slate-400 p-2 text-sm">
                       {PLACINGS.map((place, k) => (
