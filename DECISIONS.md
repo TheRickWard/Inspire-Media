@@ -177,3 +177,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Print Program buttons on the Program page
 **Decision:** The organiser's Program page has a "Print Program" box with "Print program" and "Print program with placings". Each opens the printable program in a new tab and opens the print window straight away (`?print=1`), so it can be printed or saved as PDF.
 **Why:** Rick asked (29 Nov).
+
+## 2026-11-29 – Competitors can print the program for their competitions
+**Decision:** The competitor dashboard has a "Competition Programs" box listing only the competitions the person has entries in, each with "View program" and "Print program". The My Entries page also has a "Print program" button on each competition. Until the organiser turns on "Program details for competitors", it says the program isn't published yet.
+**Why:** Rick noticed competitors had no clear way to get the program (29 Nov).
