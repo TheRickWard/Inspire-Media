@@ -45,7 +45,7 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
 
   const { data: entries } = await supabase
     .from("entries")
-    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, event_sessions(id, name, session_date, starts_at, position))")
+    .select("item_number, performer_name, studio_name, status, position, sections(code, name, position, sponsor_name, sponsor_logo_path, event_sessions(id, name, session_date, starts_at, position))")
     .eq("event_id", eventId)
     .order("position");
   const sessions = groupProgram(entries ?? []);
@@ -127,6 +127,20 @@ async function PrintableProgram({ params, searchParams }: { params: Promise<{ ev
                       </ol>
                     ))}
                   </div>
+                  {(() => {
+                    const sponsor = sec.entries[0]?.sections;
+                    const sponsorName = sponsor?.sponsor_name?.trim();
+                    const sponsorLogo = sponsor?.sponsor_logo_path ? supabase.storage.from("logos").getPublicUrl(sponsor.sponsor_logo_path).data.publicUrl : null;
+                    if (!sponsorName && !sponsorLogo) return null;
+                    return (
+                      <div className="mt-1 flex items-center justify-end gap-2 text-xs text-slate-600">
+                        <span className="italic">Brought to you by</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- sponsor's uploaded logo, any size */}
+                        {sponsorLogo && <img src={sponsorLogo} alt={sponsorName || "Sponsor"} className="h-10 w-auto max-w-40 object-contain" />}
+                        {sponsorName && <span className="font-semibold text-slate-800">{sponsorName}</span>}
+                      </div>
+                    );
+                  })()}
                   {placings && (
                     <div className="mt-2 grid grid-cols-5 gap-2 rounded border border-slate-400 p-2 text-sm">
                       {PLACINGS.map((place, k) => (

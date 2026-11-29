@@ -61,3 +61,55 @@ export async function removeLogo(orgId: string): Promise<FormState> {
   refresh();
   return done("Logo removed.");
 }
+
+// ---------------------------------------------------------------- section sponsor logos
+
+/** The section's competition, if the signed-in person organises it. */
+async function canChangeSection(sectionId: string): Promise<boolean> {
+  await requireUser();
+  const supabase = await createSupabase();
+  const { data: section } = await supabase.from("sections").select("event_id").eq("id", sectionId).maybeSingle();
+  if (!section) return false;
+  const { data } = await supabase.rpc("can_manage_event", { ev: section.event_id });
+  return data === true;
+}
+
+export async function prepareSponsorLogoUpload(sectionId: string, fileName: string, sizeBytes: number): Promise<Result<{ uploadUrl: string; path: string; contentType: string }>> {
+  const problem = logoFileProblem(fileName, sizeBytes);
+  if (problem) return { ok: false, error: problem };
+  if (!(await canChangeSection(sectionId))) return { ok: false, error: "Only the competition's organisers can change a sponsor logo." };
+  const ext = logoExtension(fileName)!;
+  const path = `sponsors/${sectionId}/${randomUUID()}.${ext}`;
+  const { data, error } = await createAdminSupabase().storage.from(BUCKET).createSignedUploadUrl(path);
+  if (error || !data) return { ok: false, error: "Logo storage isn't ready yet. Has the program logo SQL file been run?" };
+  return { ok: true, uploadUrl: data.signedUrl, path, contentType: logoContentType(ext) };
+}
+
+export async function finishSponsorLogoUpload(sectionId: string, path: string): Promise<Result<{ message: string }>> {
+  if (!(await canChangeSection(sectionId))) return { ok: false, error: "Only the competition's organisers can change a sponsor logo." };
+  const folder = `sponsors/${sectionId}`;
+  const objectName = path.slice(folder.length + 1);
+  if (!path.startsWith(`${folder}/`) || objectName.includes("/")) return { ok: false, error: "That upload doesn't match this section." };
+
+  const admin = createAdminSupabase();
+  const { data: files } = await admin.storage.from(BUCKET).list(folder, { limit: 100, search: objectName });
+  if (!files?.some((f) => f.name === objectName && Number(f.metadata?.size ?? 0) > 0)) return { ok: false, error: "The upload didn't finish. Please try again." };
+
+  const { data: section } = await admin.from("sections").select("sponsor_logo_path").eq("id", sectionId).single();
+  const { error } = await admin.from("sections").update({ sponsor_logo_path: path }).eq("id", sectionId);
+  if (error) return { ok: false, error: "We couldn't save the sponsor logo. Has the section sponsors SQL file been run?" };
+  if (section?.sponsor_logo_path && section.sponsor_logo_path !== path) await admin.storage.from(BUCKET).remove([section.sponsor_logo_path]);
+  return { ok: true, message: "Sponsor logo saved." };
+}
+
+export async function removeSponsorLogo(sectionId: string): Promise<FormState> {
+  if (!(await canChangeSection(sectionId))) return fail("Only the competition's organisers can change a sponsor logo.");
+  const admin = createAdminSupabase();
+  const { data: section } = await admin.from("sections").select("sponsor_logo_path").eq("id", sectionId).single();
+  if (!section?.sponsor_logo_path) return done("There's no sponsor logo to remove.");
+  const { error } = await admin.from("sections").update({ sponsor_logo_path: null }).eq("id", sectionId);
+  if (error) return fail("We couldn't remove the sponsor logo. Please try again.");
+  await admin.storage.from(BUCKET).remove([section.sponsor_logo_path]);
+  refresh();
+  return done("Sponsor logo removed.");
+}

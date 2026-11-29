@@ -10,6 +10,8 @@ export type ProgramEntry = {
     code: string | null;
     name: string;
     position: number;
+    sponsor_name?: string;
+    sponsor_logo_path?: string | null;
     event_sessions: { id: string; name: string; session_date: string | null; starts_at: string | null; position: number } | null;
   } | null;
 };

@@ -169,3 +169,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 - Organisers get a second version, "Program with placings" (Reports tab, or the button on the program). It has a 1st, 2nd, 3rd, HC, HC line to fill in under every section. Competitors and visitors can't open it.
 **Why:** Rick asked (29 Nov).
 **Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").
+
+## 2026-11-29 – Section sponsors ("Brought to you by")
+**Decision:** Each section can have an optional sponsor name and/or sponsor logo (Sections & Sessions tab, inside each section). When either is set, the printable programs show "Brought to you by" with the logo and name at the bottom right of that section. Sections with neither show nothing extra. Organisers and staff of the competition can change them. Sponsor logos are public images in the "logos" bucket. Copying a section doesn't copy its sponsor.
+**Why:** Rick asked (29 Nov); some sections will be sponsored.
