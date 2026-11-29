@@ -181,3 +181,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Competitors can print the program for their competitions
 **Decision:** The competitor dashboard has a "Competition Programs" box listing only the competitions the person has entries in, each with "View program" and "Print program". The My Entries page also has a "Print program" button on each competition. Until the organiser turns on "Program details for competitors", it says the program isn't published yet.
 **Why:** Rick noticed competitors had no clear way to get the program (29 Nov).
+
+## 2026-11-29 – Program opens in its own tab
+**Decision:** Every link or button that opens the printable program (dashboard View program, competition page, organiser Details and Reports) opens it in a new browser tab, so the page you came from stays open.
+**Why:** Rick asked (29 Nov).
