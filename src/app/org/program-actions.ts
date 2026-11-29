@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createSupabase } from "@/lib/supabase/server";
 import { done, fail, friendlyDbError, type FormState } from "@/lib/form";
 import { programRowSchema } from "@/lib/program-csv";
+import { isGroupSection } from "@/lib/entries";
 
 // Every action re-checks who is signed in. The database security rules then
 // make sure they can only change events belonging to their own organisation.
@@ -174,7 +175,9 @@ export async function createSection(eventId: string, _prev: FormState, formData:
 
   const supabase = await createSupabase();
   const { data: last } = await supabase.from("sections").select("position").eq("event_id", eventId).order("position", { ascending: false }).limit(1).maybeSingle();
-  const { error } = await supabase.from("sections").insert({ ...r.values, event_id: eventId, position: (last?.position ?? 0) + 1 });
+  // Groups and troupes need at least 4 dancers (Rick's rule); the organiser can still change it.
+  const values = isGroupSection(r.values.name) && r.values.min_dancers < 4 ? { ...r.values, min_dancers: 4 } : r.values;
+  const { error } = await supabase.from("sections").insert({ ...values, event_id: eventId, position: (last?.position ?? 0) + 1 });
   if (error) return fail(friendlyDbError(error.message));
   refresh();
   return done(r.values.code ? `Section ${r.values.code} added.` : `Section "${r.values.name}" added.`);

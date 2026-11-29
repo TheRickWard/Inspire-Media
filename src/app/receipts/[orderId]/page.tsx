@@ -22,7 +22,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
 
   const { data: order } = await supabase
     .from("orders")
-    .select("id, user_id, event_id, status, receipt_number, paid_at, total_cents, paid_amount_cents, payment_provider, payment_reference, provider_receipt_url, profiles(full_name, email), events(name, starts_on, ends_on, venue_name, schedule_public), order_items(id, fee_cents, dancer_ids, studio_name, created_at, sections(code, name))")
+    .select("id, user_id, event_id, status, receipt_number, paid_at, total_cents, paid_amount_cents, payment_provider, payment_reference, provider_receipt_url, profiles(full_name, email), events(name, starts_on, ends_on, venue_name, schedule_public), order_items(id, fee_cents, dancer_ids, studio_name, dancer_count, created_at, sections(code, name))")
     .eq("id", orderId)
     .eq("status", "paid")
     .maybeSingle();
@@ -133,7 +133,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
                 <td className="py-2">
                   <p className="font-medium">{sectionLabel(i.sections, { prefix: true, showNumber: !!order.events?.schedule_public })}</p>
                   <p className="text-slate-600">
-                    {i.studio_name ? `Studio entry: ${i.studio_name}` : i.dancer_ids.map((id) => dancerName.get(id) ?? "Dancer").join(" & ")}
+                    {i.studio_name ? `Studio entry: ${i.studio_name}${i.dancer_count ? ` (${i.dancer_count} dancers)` : ""}` : i.dancer_ids.map((id) => dancerName.get(id) ?? "Dancer").join(" & ")}
                   </p>
                 </td>
                 <td className="py-2 text-right align-top">{formatMoney(i.fee_cents)}</td>

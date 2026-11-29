@@ -207,14 +207,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "created_at": string,"dancer_ids": (string)[],"entry_id": string | null,"fee_cents": number,"id": string,"order_id": string,"section_id": string,"studio_name": string
+                    "created_at": string,"dancer_count": number | null,"dancer_ids": (string)[],"entry_id": string | null,"fee_cents": number,"id": string,"order_id": string,"section_id": string,"studio_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"dancer_ids"?: (string)[],"entry_id"?: string | null,"fee_cents": number,"id"?: string,"order_id": string,"section_id": string,"studio_name"?: string
+                    "created_at"?: string,"dancer_count"?: number | null,"dancer_ids"?: (string)[],"entry_id"?: string | null,"fee_cents": number,"id"?: string,"order_id": string,"section_id": string,"studio_name"?: string
                   }
                   Update: {
-                    "created_at"?: string,"dancer_ids"?: (string)[],"entry_id"?: string | null,"fee_cents"?: number,"id"?: string,"order_id"?: string,"section_id"?: string,"studio_name"?: string
+                    "created_at"?: string,"dancer_count"?: number | null,"dancer_ids"?: (string)[],"entry_id"?: string | null,"fee_cents"?: number,"id"?: string,"order_id"?: string,"section_id"?: string,"studio_name"?: string
                   }
                   Relationships: [
                     {
@@ -388,7 +388,7 @@ isOneToOne: false
 { Args: { "member_email": string,"member_role": Database["public"]['Enums']["org_role"],"org": string }; Returns: undefined
                            },
 "add_to_cart":
-{ Args: { "p_dancer_ids": (string)[],"p_studio_name": string,"sec": string }; Returns: string
+{ Args: { "p_dancer_count"?: number,"p_dancer_ids": (string)[],"p_studio_name": string,"sec": string }; Returns: string
                            },
 "age_on":
 { Args: { "dob": string,"on_date": string }; Returns: number
