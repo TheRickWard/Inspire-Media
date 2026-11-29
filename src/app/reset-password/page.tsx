@@ -35,7 +35,7 @@ async function ResetForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <h1 className={h1}>Choose a new password</h1>
+      <h1 className={h1}>Choose a New Password</h1>
       <Suspense fallback={<p className={muted}>Loading…</p>}>
         <ResetForm />
       </Suspense>

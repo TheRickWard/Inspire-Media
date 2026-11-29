@@ -61,7 +61,7 @@ async function PublicEvent({ params }: { params: Promise<{ eventId: string }> })
 
       {!event.schedule_public && (
         <section className="space-y-4">
-          <h2 className={h2}>Sections you can enter</h2>
+          <h2 className={h2}>Sections You Can Enter</h2>
           {(sections ?? []).length === 0 ? (
             <p className={muted}>Sections haven&apos;t been added yet.</p>
           ) : (
@@ -85,7 +85,7 @@ async function PublicEvent({ params }: { params: Promise<{ eventId: string }> })
 
       {event.schedule_public && <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className={h2}>Program overview</h2>
+          <h2 className={h2}>Program Overview</h2>
           {groups.length > 0 && <Link href={`/events/${event.id}/program`} className={`${link} text-sm font-medium`}>Printable program</Link>}
         </div>
         {groups.length === 0 && <p className={muted}>The program hasn&apos;t been published yet.</p>}

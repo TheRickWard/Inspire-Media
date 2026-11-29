@@ -34,7 +34,8 @@
 - [x] Music download by day, in item order
 - [x] Rick ran `20261129010000_hide_schedule.sql` in the Supabase SQL Editor
 - [x] Groups and troupes need at least 4 dancers: existing group/troupe sections set to 4, new ones default to 4, studio entries must give a dancer count, which is checked; count shown in cart, receipt and entries report
-- [ ] Rick to run `20261129020000_group_minimum.sql` in the Supabase SQL Editor
+- [x] Rick ran `20261129020000_group_minimum.sql` in the Supabase SQL Editor
+- [x] Headings in title case (capital on each word except joining words like "and", "to")
 
 ### Venue tools
 - [x] Music playback (sound desk), offline: installable web app at /player (see Done)

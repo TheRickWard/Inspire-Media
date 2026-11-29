@@ -21,7 +21,7 @@ async function EventsToEnter() {
     <div className="space-y-6">
       <div>
         <p className={muted}><Link href="/dashboard" className={link}>Dashboard</Link> /</p>
-        <h1 className={h1}>Enter a competition</h1>
+        <h1 className={h1}>Enter a Competition</h1>
       </div>
       {(events ?? []).length === 0 && <p className={muted}>No competitions are taking entries right now.</p>}
       <ul className="grid gap-4 sm:grid-cols-2">

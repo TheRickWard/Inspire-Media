@@ -34,13 +34,13 @@ export default function Home() {
   return (
     <div className="space-y-8">
       <section className="space-y-2">
-        <h1 className={h1}>Dance competitions and eisteddfods</h1>
+        <h1 className={h1}>Dance Competitions and Eisteddfods</h1>
         <p className="max-w-2xl text-slate-600">
           Find a competition, view the program, enter and pay online, and upload your music.
         </p>
       </section>
       <section className="space-y-4">
-        <h2 className={h2}>Upcoming competitions</h2>
+        <h2 className={h2}>Upcoming Competitions</h2>
         <Suspense fallback={<p className={muted}>Loading competitions…</p>}>
           <PublishedEvents />
         </Suspense>

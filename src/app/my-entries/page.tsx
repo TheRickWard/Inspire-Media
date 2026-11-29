@@ -47,7 +47,7 @@ async function MyEntries() {
     <div className="space-y-6">
       <div>
         <p className={muted}><Link href="/dashboard" className={link}>Dashboard</Link> /</p>
-        <h1 className={h1}>My entries, music and critiques</h1>
+        <h1 className={h1}>My Entries, Music and Critiques</h1>
         <p className="text-sm text-slate-600">Upload one music file per entry: MP3, M4A or WAV, up to 20 MB. Press play afterwards to check it&apos;s the right track.</p>
       </div>
 

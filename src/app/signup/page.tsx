@@ -9,7 +9,7 @@ export default function SignUpPage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
       <div>
-        <h1 className={h1}>Create an account</h1>
+        <h1 className={h1}>Create an Account</h1>
         <p className={`${muted} mt-1`}>
           For competitors, parents and studios. Organisers: create an account, then ask Inspire Media to set up your organisation.
         </p>

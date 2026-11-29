@@ -99,7 +99,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
         <div className="space-y-6 lg:col-span-2">
           {open && (
             <section className={card}>
-              <h2 className={`${h2} mb-1`}>Enter your dancers</h2>
+              <h2 className={`${h2} mb-1`}>Enter Your Dancers</h2>
               <p className={`${muted} mb-3`}>For parents, and studios who want ages checked for each dancer.</p>
               {(dancers ?? []).length === 0 ? (
                 <p className="text-sm">First, <Link href="/dancers" className={link}>add your dancers</Link>. Then come back here to enter them.</p>
@@ -125,7 +125,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
 
           {open && (
             <section className={card}>
-              <h2 className={`${h2} mb-1`}>Studio entry</h2>
+              <h2 className={`${h2} mb-1`}>Studio Entry</h2>
               <p className={`${muted} mb-3`}>For dance studios: only the studio name is needed. No dancer details are stored.</p>
               <ActionForm action={addStudioEntryToCart} submitLabel="Add to cart" pendingLabel="Adding…">
                 {sectionPicker}
@@ -158,7 +158,7 @@ async function EnterEvent({ params, searchParams }: { params: Promise<{ eventId:
         </div>
 
         <aside className={`${card} h-fit space-y-3`}>
-          <h2 className={h2}>Your cart</h2>
+          <h2 className={h2}>Your Cart</h2>
           {items.length === 0 && <p className={muted}>Nothing in your cart yet.</p>}
           <ul className="divide-y divide-slate-100 text-sm">
             {items.map((i) => {

@@ -121,7 +121,7 @@ async function Sections({ params }: { params: Promise<{ orgId: string; eventId: 
       </section>
 
       <section className={card}>
-        <h2 className={`${h2} mb-3`}>Add a section</h2>
+        <h2 className={`${h2} mb-3`}>Add a Section</h2>
         <ActionForm action={createSection.bind(null, eventId)} submitLabel="Add section" className="grid gap-3 sm:grid-cols-6 sm:items-end">
           <SectionInputs sessions={sessionOptions} />
         </ActionForm>

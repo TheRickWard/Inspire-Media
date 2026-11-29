@@ -45,7 +45,7 @@ async function Organisation({ params }: { params: Promise<{ orgId: string }> }) 
       </section>
 
       <section className={card}>
-        <h2 className={h2}>People with access</h2>
+        <h2 className={h2}>People with Access</h2>
         <ul className="mt-3 divide-y divide-slate-100">
           {(members ?? []).map((m) => (
             <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -60,7 +60,7 @@ async function Organisation({ params }: { params: Promise<{ orgId: string }> }) 
         </ul>
         {isOwner && (
           <div className="mt-4 border-t border-slate-100 pt-4">
-            <h3 className="mb-2 font-medium">Add someone</h3>
+            <h3 className="mb-2 font-medium">Add Someone</h3>
             <p className={`${muted} mb-3`}>They need to create an account first. Staff can manage events; owners can also add and remove people.</p>
             <ActionForm action={addMember.bind(null, orgId)} submitLabel="Add" className="flex flex-wrap items-end gap-3">
               <div className="min-w-64 flex-1">

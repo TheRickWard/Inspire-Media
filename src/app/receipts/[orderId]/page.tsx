@@ -205,7 +205,7 @@ async function Receipt({ params, searchParams }: { params: Promise<{ orderId: st
 
       {canRefund && remainingCents > 0 && (
         <section className={`${card} space-y-3 print:hidden`}>
-          <h2 className={h2}>Give a refund</h2>
+          <h2 className={h2}>Give a Refund</h2>
           <p className={muted}>Only the organisation&apos;s owners see this. The payer doesn&apos;t get an email from us; Square or PayPal let them know.</p>
           <RefundForm
             action={refundOrder.bind(null, order.id)}

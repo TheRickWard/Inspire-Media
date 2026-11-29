@@ -57,7 +57,7 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
       </div>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Download for the sound desk</h2>
+        <h2 className={h2}>Download for the Sound Desk</h2>
         <p className="text-sm text-slate-600">
           One zip file, in running order. Files are named competitor, section, then music title (if there is one), with the running-order number first so they sort like the program: <span className="font-mono text-xs">003 - Jane Jones - Junior Jazz Solo - Shake It Off.mp3</span>. Large events can take a few minutes; keep this page open until it saves.
         </p>
@@ -104,7 +104,7 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className={h2}>Every entry</h2>
+          <h2 className={h2}>Every Entry</h2>
           <p className={muted}>Press play to check a track. You can also upload or replace music for any entry (for example a late change emailed to you).</p>
         </div>
         {rows.length === 0 ? (
