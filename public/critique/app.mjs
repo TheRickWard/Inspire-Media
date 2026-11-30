@@ -2,7 +2,7 @@
 // every second while recording, so a crash, flat battery or closed tab loses
 // almost nothing. The page itself is kept offline by sw.js.
 import {
-  buildZip, extensionFor, formatTime, levelFromBytes, pickMimeType, programFromCsv, recordingFileName, scoresCsv, uniqueNames,
+  backupFileName, buildZip, extensionFor, formatTime, levelFromBytes, pickMimeType, programFromCsv, recordingFileName, scoresCsv, uniqueNames,
 } from "/critique/core.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -412,54 +412,135 @@ const stamp = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-async function exportRecordings() {
+// Every critique (newest take per competitor) as [{ name, blob }], plus Scores.csv if any scores.
+async function critiqueFiles() {
   const list = competitors.filter((c) => latestFor(c.key));
-  if (!list.length && !competitors.some((c) => c.score)) {
+  const files = [];
+  for (const c of list) {
+    const rec = latestFor(c.key);
+    files.push({ name: recordingFileName(c, extensionFor(rec.mime)), blob: await recordingBlob(rec) });
+  }
+  const names = uniqueNames(files.map((f) => f.name));
+  files.forEach((f, i) => { f.name = names[i]; });
+  const scored = competitors.map((c) => ({ ...c, recorded: !!latestFor(c.key) }));
+  if (scored.some((c) => c.score)) {
+    files.push({ name: "Scores.csv", blob: new Blob([scoresCsv(scored, $("adjInput").value.trim())], { type: "text/csv" }) });
+  }
+  return { files, recorded: list.length, unnumbered: list.filter((c) => !c.item).length };
+}
+
+async function backupFiles() {
+  const list = recordings.filter((r) => r.kind === "backup" && r.status === "saved").sort((a, b) => a.startedAt - b.startedAt);
+  const files = [];
+  for (const r of list) {
+    files.push({ name: backupFileName(new Date(r.startedAt), extensionFor(r.mime)), blob: await recordingBlob(r) });
+  }
+  const names = uniqueNames(files.map((f) => f.name));
+  files.forEach((f, i) => { f.name = names[i]; });
+  return files;
+}
+
+async function zipOf(files) {
+  const parts = [];
+  for (const f of files) parts.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) });
+  return buildZip(parts);
+}
+
+// Windows (Chrome/Edge) can save straight into a folder the adjudicator chooses.
+// iPads can't, so those fall back to a zip download.
+const canPickFolder = typeof window.showDirectoryPicker === "function";
+
+/** Ask for a folder. Must be called straight from the button tap. Returns null if cancelled. */
+async function pickFolder(id) {
+  try {
+    return await window.showDirectoryPicker({ id, mode: "readwrite", startIn: "documents" });
+  } catch (e) {
+    if (e && e.name === "AbortError") return null;
+    throw e;
+  }
+}
+
+/** Write files straight into the folder (no sub-folders). Same name = replaced with the newest. */
+async function writeToFolder(dir, files) {
+  for (const f of files) {
+    const handle = await dir.getFileHandle(f.name, { create: true });
+    const out = await handle.createWritable();
+    await out.write(f.blob);
+    await out.close();
+  }
+}
+
+function exportedMessage(count, unnumbered, folder) {
+  const n = `${count} recording${count === 1 ? "" : "s"}`;
+  return (folder ? `Saved ${n} into "${folder}".` : `Exported ${n}.`) +
+    ` On the portal, open the competition's Critiques tab and choose ${folder ? "these files" : "this zip"} under Upload Recordings.` +
+    (unnumbered ? ` ${unnumbered} ha${unnumbered === 1 ? "s" : "ve"} no item number, so add ${unnumbered === 1 ? "it" : "them"} with "Add critique" on the right entry.` : "");
+}
+
+async function exportRecordings() {
+  if (!competitors.some((c) => latestFor(c.key) || c.score)) {
     notice("There are no recordings to export yet.", "error");
     return;
   }
   notice("Making the zip…");
   try {
-    const files = [];
-    for (const c of list) {
-      const rec = latestFor(c.key);
-      files.push({ name: recordingFileName(c, extensionFor(rec.mime)), data: new Uint8Array(await (await recordingBlob(rec)).arrayBuffer()) });
-    }
-    const names = uniqueNames(files.map((f) => f.name));
-    files.forEach((f, i) => { f.name = names[i]; });
-    const adjudicator = $("adjInput").value.trim();
-    const scored = competitors.map((c) => ({ ...c, recorded: !!latestFor(c.key) }));
-    if (scored.some((c) => c.score)) {
-      files.push({ name: "Scores.csv", data: new TextEncoder().encode(scoresCsv(scored, adjudicator)) });
-    }
-    const name = safe(["Critiques", listName, adjudicator, stamp()].filter(Boolean).join(" - ")) + ".zip";
-    download(buildZip(files), name);
-    const unnumbered = list.filter((c) => !c.item).length;
-    notice(
-      `Exported ${list.length} recording${list.length === 1 ? "" : "s"}. On the portal, open the competition's Critiques tab and choose this zip under Upload Recordings.` +
-        (unnumbered ? ` ${unnumbered} ha${unnumbered === 1 ? "s" : "ve"} no item number, so add ${unnumbered === 1 ? "it" : "them"} with "Add critique" on the right entry.` : ""),
-      "ok",
-    );
+    const { files, recorded, unnumbered } = await critiqueFiles();
+    const name = safe(["Critiques", listName, $("adjInput").value.trim(), stamp()].filter(Boolean).join(" - ")) + ".zip";
+    download(await zipOf(files), name);
+    notice(exportedMessage(recorded, unnumbered, null), "ok");
   } catch {
     notice("Couldn't make the zip. This device may be low on memory or space.", "error");
   }
 }
 
+async function saveCritiquesToFolder() {
+  if (!competitors.some((c) => latestFor(c.key) || c.score)) {
+    notice("There are no recordings to save yet.", "error");
+    return;
+  }
+  if (!canPickFolder) {
+    notice("This device can't save into a folder (iPads can't), so here's a zip instead.");
+    return exportRecordings();
+  }
+  try {
+    const dir = await pickFolder("critiques");
+    if (!dir) return;
+    notice("Saving into the folder…");
+    const { files, recorded, unnumbered } = await critiqueFiles();
+    await writeToFolder(dir, files);
+    notice(exportedMessage(recorded, unnumbered, dir.name), "ok");
+  } catch {
+    notice("Couldn't save into that folder. Check it isn't read-only and the drive has space, or use Export recordings (zip).", "error");
+  }
+}
+
 async function exportBackups() {
-  const list = recordings.filter((r) => r.kind === "backup" && r.status === "saved").sort((a, b) => a.startedAt - b.startedAt);
-  if (!list.length) return;
+  if (!recordings.some((r) => r.kind === "backup" && r.status === "saved")) return;
   notice("Making the backup zip…");
   try {
-    const files = [];
-    for (const [i, r] of list.entries()) {
-      const t = new Date(r.startedAt);
-      const when = `${t.getHours()}.${String(t.getMinutes()).padStart(2, "0")}`;
-      files.push({ name: `Backup ${i + 1} - started ${when}.${extensionFor(r.mime)}`, data: new Uint8Array(await (await recordingBlob(r)).arrayBuffer()) });
-    }
-    download(buildZip(files), safe(["Critique backups", listName, stamp()].filter(Boolean).join(" - ")) + ".zip");
-    notice(`Saved ${list.length} backup recording${list.length === 1 ? "" : "s"} as a zip. Keep it until all critiques are on the portal.`, "ok");
+    const files = await backupFiles();
+    download(await zipOf(files), safe(["Critique backups", listName, stamp()].filter(Boolean).join(" - ")) + ".zip");
+    notice(`Saved ${files.length} backup recording${files.length === 1 ? "" : "s"} as a zip. Keep it until all critiques are on the portal.`, "ok");
   } catch {
     notice("Couldn't make the backup zip. This device may be low on memory or space.", "error");
+  }
+}
+
+async function saveBackupsToFolder() {
+  if (!recordings.some((r) => r.kind === "backup" && r.status === "saved")) return;
+  if (!canPickFolder) {
+    notice("This device can't save into a folder (iPads can't), so here's a zip instead.");
+    return exportBackups();
+  }
+  try {
+    const dir = await pickFolder("critique-backups");
+    if (!dir) return;
+    notice("Saving the backups into the folder…");
+    const files = await backupFiles();
+    await writeToFolder(dir, files);
+    notice(`Saved ${files.length} backup recording${files.length === 1 ? "" : "s"} into "${dir.name}". Keep ${files.length === 1 ? "it" : "them"} until all critiques are on the portal.`, "ok");
+  } catch {
+    notice("Couldn't save into that folder. Check it isn't read-only and the drive has space, or use Save backups (zip).", "error");
   }
 }
 
@@ -516,7 +597,7 @@ function render() {
   $("listName").textContent = has ? `${listName || "Program"} · ${competitors.length} competitors` : "No competitors loaded";
   $("empty").hidden = has;
   $("filters").hidden = !has;
-  $("exportBtn").disabled = !recordings.some((r) => r.kind === "critique" && r.status === "saved") && !competitors.some((x) => x.score);
+  $("folderBtn").disabled = $("exportBtn").disabled = !recordings.some((r) => r.kind === "critique" && r.status === "saved") && !competitors.some((x) => x.score);
   $("clearBtn").disabled = (!has && !recordings.length) || !!critique || !!backup;
   $("clearBtn").textContent = confirmClear ? "Tap again to clear all" : "Clear all";
   $("clearBtn").classList.toggle("btn-danger", confirmClear);
@@ -548,6 +629,7 @@ function render() {
   $("backupBtn").classList.toggle("btn-danger", !!backup);
   $("backupBox").classList.toggle("on", !!backup);
   $("backupExportBtn").disabled = !backups.length;
+  $("backupFolderBtn").disabled = !backups.length;
   if (!backup) {
     $("backupStatus").textContent = backups.length
       ? `${backups.length} backup${backups.length === 1 ? "" : "s"} saved on this device (${formatTime(backups.reduce((n, r) => n + r.durationMs, 0) / 1000)} in total).`
@@ -655,6 +737,8 @@ $("micBtn").onclick = startMic;
 $("micSelect").onchange = () => { localStorage.setItem("critique-mic", $("micSelect").value); if (stream) startMic(); };
 $("backupBtn").onclick = toggleBackup;
 $("backupExportBtn").onclick = exportBackups;
+$("backupFolderBtn").onclick = saveBackupsToFolder;
+$("folderBtn").onclick = saveCritiquesToFolder;
 $("adjInput").oninput = () => localStorage.setItem("critique-adjudicator", $("adjInput").value);
 $("sessionSelect").onchange = (e) => { sessionFilter = e.target.value; render(); };
 $("searchInput").oninput = (e) => { search = e.target.value; render(); };

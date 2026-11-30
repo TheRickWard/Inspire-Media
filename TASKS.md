@@ -43,7 +43,7 @@
 - [x] Music playback (sound desk), offline: installable web app at /player (see Done)
 - [ ] Rick: try the Sound Desk player on the sound-desk Windows laptop and on an iPad (install it, load a music zip, then turn Wi-Fi off and play)
 - [x] Voice critique recording (adjudicator), offline: Inspire MediaCritique at /critique (see Done)
-- [ ] Rick: try Inspire MediaCritique on the adjudicator's Windows laptop and on an iPad (install it, load the program CSV, turn Wi-Fi off, record a few, export, upload the zip on the Critiques tab)
+- [x] Rick tested Inspire MediaCritique (30 Nov): recordings good, uploaded cleanly. Was: try it on the adjudicator's Windows laptop and on an iPad (install it, load the program CSV, turn Wi-Fi off, record a few, export, upload the zip on the Critiques tab)
 - [ ] Critique scores into the portal: import Scores.csv from the recorder's zip, organisers only (needs a new table)
 - [ ] MediaCritique: "Upload to portal" button inside the recorder when online
 
@@ -61,6 +61,8 @@
 ## Done
 
 - [x] 2026-11-29 – Inspire MediaPlay: "Sound output" picker (Windows, Edge/Chrome) remembered on the device; falls back to the default output if the chosen one is unplugged; iPad shows to use Control Centre
+- [x] 2026-11-30 – MediaCritiques adjustments: renamed "Inspire MediaCritiques"; recordings named "12A - Jane Jones - Section"; "Save critiques to folder" and "Save backups to folder" write the files straight into a chosen folder (no sub-folders) on Windows (iPads get the zip instead)
+
 - [x] 2026-11-29 – Inspire MediaCritique (offline, installable web app at /critique): loads the portal's program CSV (names, items, sections, sessions only), Record/Stop per competitor saved on the device every second (recovered after a crash or closed tab), microphone picker and level meter, optional whole-session backup recording, Add competitor for late entries, score box, Export recordings zip ("12A - Jane Jones.webm" + Scores.csv). The Critiques tab's bulk upload now accepts that zip, and the tab links to the recorder; 9 recorder tests
 
 - [x] 2026-11-28 – Player renamed "Inspire MediaPlay" (title, heading, app name; "MediaPlay" under the icon)

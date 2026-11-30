@@ -102,14 +102,25 @@ const clean = (s) =>
 
 /**
  * Name an exported recording so the portal's bulk upload files it to the right
- * entry by the item number at the start: "12A - Jane Jones.webm".
+ * entry by the item number at the start, with the section at the end:
+ * "12A - Jane Jones - S1 Jazz Solo 10 and Under.webm".
  * With no item number (e.g. a late competitor not yet numbered): "No item number - Jane Jones.webm",
  * which the organiser adds by hand with "Add critique".
  */
 export function recordingFileName(competitor, ext) {
   const who = clean(competitor.performer).slice(0, 80) || "Competitor";
   const item = clean(competitor.item);
-  return `${item || "No item number"} - ${who}.${ext}`;
+  const section = clean(competitor.section).slice(0, 80);
+  return [item || "No item number", who, section].filter(Boolean).join(" - ") + `.${ext}`;
+}
+
+/** Name a backup recording by when it started: "Backup - 2026-11-30 9.05am.webm". */
+export function backupFileName(started, ext) {
+  const d = started;
+  const h = d.getHours();
+  const time = `${h % 12 || 12}.${String(d.getMinutes()).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `Backup - ${date} ${time}.${ext}`;
 }
 
 /** Make names unique inside one zip: a second "12A - Jane.webm" becomes "12A - Jane (2).webm". */
