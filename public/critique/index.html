@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Inspire MediaCritique</title>
+  <title>Inspire MediaCritiques</title>
   <meta name="description" content="Offline voice critique recorder for adjudicators at Inspire competitions.">
   <meta name="theme-color" content="#5e3a98">
   <link rel="manifest" href="/critique/manifest.json">
@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/critique/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Critique">
+  <meta name="apple-mobile-web-app-title" content="Critiques">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="/critique/style.css">
 </head>
@@ -19,13 +19,14 @@
   <header class="top">
     <img src="/critique/icon-192.png" alt="" class="logo">
     <div class="title">
-      <h1>Inspire MediaCritique</h1>
+      <h1>Inspire MediaCritiques</h1>
       <p id="listName" class="muted">No competitors loaded</p>
     </div>
     <div class="actions">
       <button type="button" id="loadBtn" class="btn">Load program</button>
       <button type="button" id="addBtn" class="btn btn-quiet">Add competitor</button>
-      <button type="button" id="exportBtn" class="btn btn-quiet" disabled>Export recordings</button>
+      <button type="button" id="folderBtn" class="btn btn-quiet" disabled>Save critiques to folder</button>
+      <button type="button" id="exportBtn" class="btn btn-quiet" disabled>Export recordings (zip)</button>
       <button type="button" id="clearBtn" class="btn btn-quiet" disabled>Clear all</button>
     </div>
     <input type="file" id="loadInput" accept=".csv,text/csv" hidden>
@@ -80,7 +81,8 @@
         <p class="small muted" id="backupStatus">Records everything, start to finish, in case a critique goes wrong.</p>
         <div class="backup-actions">
           <button type="button" id="backupBtn" class="btn btn-quiet btn-small">Start backup</button>
-          <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save backups</button>
+          <button type="button" id="backupFolderBtn" class="btn btn-quiet btn-small" disabled>Save backups to folder</button>
+          <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save backups (zip)</button>
         </div>
       </div>
     </div>
@@ -95,7 +97,7 @@
         <li>Choose your microphone and check the level bar moves when you speak.</li>
         <li>Tap <strong>Start backup</strong> if you want a safety recording of the whole session.</li>
         <li>Tap a competitor, then <strong>Record</strong>, and <strong>Stop</strong> when you finish. Type a score if you're giving one.</li>
-        <li>After the session, tap <strong>Export recordings</strong> and upload the zip on the portal's <strong>Critiques</strong> tab.</li>
+        <li>After the session, tap <strong>Save critiques to folder</strong> (Windows) or <strong>Export recordings (zip)</strong> (iPad), then upload them on the portal's <strong>Critiques</strong> tab.</li>
       </ol>
       <p class="muted small">Tip: add this page to the home screen (iPad: Share › Add to Home Screen. Windows: the install icon in the address bar) so it opens like an app.</p>
     </div>
@@ -109,7 +111,7 @@
 
   <footer class="foot muted">
     <span id="storage">Recordings are saved on this device as you go.</span>
-    <span>Inspire MediaCritique works offline once opened.</span>
+    <span>Inspire MediaCritiques works offline once opened.</span>
   </footer>
 
   <audio id="audio" preload="none"></audio>

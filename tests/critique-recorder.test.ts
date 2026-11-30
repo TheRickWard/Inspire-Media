@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildZip, extensionFor, formatTime, levelFromBytes, parseCsv, pickMimeType, programFromCsv, recordingFileName, scoresCsv, uniqueNames,
+  backupFileName, buildZip, extensionFor, formatTime, levelFromBytes, parseCsv, pickMimeType, programFromCsv, recordingFileName, scoresCsv, uniqueNames,
 } from "../public/critique/core.mjs";
 import { programToCsv } from "../src/lib/program-csv.ts";
 import { critiqueExtension, critiqueFileProblem, itemNumberFromFileName } from "../src/lib/critiques.ts";
@@ -38,13 +38,14 @@ test("CSV reader copes with quotes and new lines inside a cell", () => {
 });
 
 test("exported recordings are matched back to the entry by the portal's bulk upload", () => {
-  const name = recordingFileName({ item: "12A", performer: "Jane / Jones & Co" }, "webm");
-  assert.equal(name, "12A - Jane Jones and Co.webm");
+  const name = recordingFileName({ item: "12A", performer: "Jane / Jones & Co", section: "S1 Jazz Solo 10 & Under" }, "webm");
+  assert.equal(name, "12A - Jane Jones and Co - S1 Jazz Solo 10 and Under.webm");
   assert.equal(itemNumberFromFileName(name), "12A");
   assert.equal(critiqueFileProblem(name, 1000), null);
-  assert.equal(critiqueExtension(recordingFileName({ item: "7", performer: "Sam" }, "m4a")), "m4a");
+  assert.equal(critiqueExtension(recordingFileName({ item: "7", performer: "Sam", section: "" }, "m4a")), "m4a");
+  assert.equal(recordingFileName({ item: "7", performer: "Sam", section: "" }, "m4a"), "7 - Sam.m4a");
   // A late competitor with no number yet is flagged, so the organiser adds it by hand.
-  assert.equal(itemNumberFromFileName(recordingFileName({ item: "", performer: "Late Kid" }, "webm")), null);
+  assert.equal(itemNumberFromFileName(recordingFileName({ item: "", performer: "Late Kid", section: "Troupe 12 Item Open" }, "webm")), null);
 });
 
 test("recording types: Chrome/Edge give WebM, iPad gives M4A", () => {
@@ -52,6 +53,12 @@ test("recording types: Chrome/Edge give WebM, iPad gives M4A", () => {
   assert.equal(extensionFor("audio/mp4"), "m4a");
   assert.equal(pickMimeType((t: string) => t.startsWith("audio/mp4")), "audio/mp4;codecs=mp4a.40.2");
   assert.equal(pickMimeType(() => false), "");
+});
+
+test("backups are named by when they started", () => {
+  assert.equal(backupFileName(new Date(2026, 10, 30, 9, 5), "webm"), "Backup - 2026-11-30 9.05am.webm");
+  assert.equal(backupFileName(new Date(2026, 10, 30, 13, 40), "m4a"), "Backup - 2026-11-30 1.40pm.m4a");
+  assert.equal(backupFileName(new Date(2026, 10, 30, 0, 0), "m4a"), "Backup - 2026-11-30 12.00am.m4a");
 });
 
 test("names in one zip are made unique", () => {

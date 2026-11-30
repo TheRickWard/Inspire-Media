@@ -192,3 +192,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Critique scores are for organisers only
 **Decision:** Adjudicator scores are typed into the recorder and exported as Scores.csv in the zip. Competitors never see scores. Bringing them into the portal (new table, organiser-only) is a separate step.
 **Why:** Rick chose "Organisers only" (29 Nov).
+
+## 2026-11-30 – MediaCritiques: name, file names, save to folder
+**Decision:** The recorder is now "Inspire MediaCritiques". Each recording's file name ends with its section ("12A - Jane Jones - S1 Jazz Solo 10 and Under.webm"); the item number stays at the start so the portal's bulk upload still matches it. "Save critiques to folder" and "Save backups to folder" let the adjudicator choose a folder and write every file straight into it, with no folder per act (a file with the same name is replaced by the newest take). This works in Chrome and Edge on Windows; iPads can't save into folders, so those buttons give the zip instead. The zip buttons stay.
+**Why:** Rick asked (30 Nov) after testing stage 1.
