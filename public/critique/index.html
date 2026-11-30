@@ -41,6 +41,16 @@
     </span>
   </div>
 
+  <div id="folderPrompt" class="folder-prompt" role="dialog" aria-labelledby="fpTitle" hidden>
+    <strong id="fpTitle">Voice Critique Storage Folder</strong>
+    <span id="fpText"></span>
+    <span class="fp-actions">
+      <button type="button" id="fpUse" class="btn">Use this folder</button>
+      <button type="button" id="fpChoose" class="btn btn-quiet">Choose folder</button>
+      <button type="button" id="fpLater" class="btn btn-quiet">Not now</button>
+    </span>
+  </div>
+
   <div id="notice" class="notice" role="status" hidden></div>
 
   <form id="addForm" class="add" hidden>
@@ -78,9 +88,13 @@
         <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save as zip</button>
       </div>
     </div>
-    <label class="field tb-adj">Adjudicator
-      <input id="adjInput" maxlength="80" autocomplete="off" placeholder="e.g. Ms Smith">
-    </label>
+    <div class="tb-adj">
+      <label class="field">Adjudicator
+        <input id="adjInput" maxlength="80" autocomplete="off" placeholder="e.g. Ms Smith">
+      </label>
+      <p class="folder-line"><span id="folderStatus" class="folder-status">No storage folder chosen</span>
+        <button type="button" id="folderChange" class="link-btn">Choose folder</button></p>
+    </div>
   </section>
 
   <div class="workspace">

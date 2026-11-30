@@ -284,6 +284,7 @@ async function stopCritique() {
   state.rec.check = await checkRecording(state);
   checking = null;
   await putRecording({ ...state.rec });
+  await autoSaveCritique(state.rec);
   render();
   $("scoreInput").focus({ preventScroll: true });
 }
@@ -299,6 +300,7 @@ async function toggleBackup() {
       backupFailed("The backup recording didn't save anything. Check the microphone, then tap Start backup.");
     } else if (!state.problem) {
       notice(`Backup saved (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+      await autoSaveBackup(state.rec);
     }
     render();
     return;
@@ -558,6 +560,106 @@ async function pickFolder(id) {
   }
 }
 
+// ---------- Storage folder (chosen once, confirmed each time the recorder opens) ----------
+let storageFolder = null; // the chosen folder (remembered on this device)
+let folderReady = false; // permission to write into it has been given this session
+let folderPrompt = false; // show the "confirm storage folder" box
+
+async function folderAllowed(ask) {
+  if (!storageFolder) return false;
+  try {
+    let p = await storageFolder.queryPermission({ mode: "readwrite" });
+    if (p !== "granted" && ask) p = await storageFolder.requestPermission({ mode: "readwrite" });
+    folderReady = p === "granted";
+  } catch {
+    folderReady = false;
+  }
+  return folderReady;
+}
+
+/** "Use this folder": the browser may ask once to allow saving into it. */
+async function confirmFolder() {
+  if (!(await folderAllowed(true))) {
+    notice(`Saving into "${storageFolder?.name}" wasn't allowed. Tap Use this folder again and choose Allow, or choose a different folder.`, "error");
+    render();
+    return;
+  }
+  folderPrompt = false;
+  notice(`Voice critiques will be saved into "${storageFolder.name}" as you record.`, "ok");
+  render();
+  await saveExistingToFolder();
+}
+
+async function chooseStorageFolder() {
+  try {
+    const dir = await pickFolder("critiques");
+    if (!dir) return;
+    storageFolder = dir;
+    folderReady = true;
+    folderPrompt = false;
+    try { await putMeta("folder", dir); } catch { /* remembered for this session only */ }
+    notice(`Voice critiques will be saved into "${dir.name}" as you record.`, "ok");
+    render();
+    await saveExistingToFolder();
+  } catch {
+    notice("Couldn't use that folder. Try another one.", "error");
+  }
+}
+
+/** Recordings already on the device go into the folder too, so it holds the full set. */
+async function saveExistingToFolder() {
+  if (!folderReady || !competitors.some((c) => latestFor(c.key))) return;
+  try {
+    const { files, recorded } = await critiqueFiles();
+    await writeToFolder(storageFolder, files);
+    for (const r of recordings) if (r.kind === "critique" && r.status === "saved") r.inFolder = storageFolder.name;
+    notice(`Voice critiques will be saved into "${storageFolder.name}" as you record. The ${recorded} already recorded ${recorded === 1 ? "has" : "have"} been saved there too.`, "ok");
+  } catch {
+    notice(`Couldn't save the earlier recordings into "${storageFolder.name}". They're still on this device.`, "error");
+  }
+  render();
+}
+
+/** After each critique: save it into the storage folder (and refresh Scores.csv). */
+async function autoSaveCritique(rec) {
+  if (!storageFolder) return;
+  const c = byKey(rec.key);
+  if (!c) return;
+  if (!folderReady) {
+    rec.folderProblem = `Not saved into "${storageFolder.name}" yet: tap Use this folder at the top. It's safe on this device.`;
+    return;
+  }
+  try {
+    await writeToFolder(storageFolder, [{ name: recordingFileName(c, extensionFor(rec.mime)), blob: await recordingBlob(rec) }]);
+    rec.inFolder = storageFolder.name;
+    rec.folderProblem = "";
+    await autoSaveScores();
+  } catch {
+    rec.inFolder = "";
+    rec.folderProblem = `Couldn't save into the folder "${storageFolder.name}" (unplugged drive or no space?). It's still safe on this device.`;
+  }
+  await putRecording({ ...rec });
+}
+
+async function autoSaveBackup(rec) {
+  if (!storageFolder || !folderReady) return;
+  try {
+    await writeToFolder(storageFolder, [{ name: backupFileName(new Date(rec.startedAt), extensionFor(rec.mime)), blob: await recordingBlob(rec) }]);
+    notice(`Backup saved (${formatTime(rec.durationMs / 1000)}), also in "${storageFolder.name}".`, "ok");
+  } catch {
+    backupAlert = `The backup is saved on this device, but couldn't be saved into the folder "${storageFolder.name}".`;
+    render();
+  }
+}
+
+async function autoSaveScores() {
+  if (!storageFolder || !folderReady || !competitors.some((c) => c.score)) return;
+  try {
+    const scored = competitors.map((c) => ({ ...c, recorded: !!latestFor(c.key) }));
+    await writeToFolder(storageFolder, [{ name: "Scores.csv", blob: new Blob([scoresCsv(scored, $("adjInput").value.trim())], { type: "text/csv" }) }]);
+  } catch { /* scores are still on the device and in every export */ }
+}
+
 /** Write files straight into the folder (no sub-folders). Same name = replaced with the newest. */
 async function writeToFolder(dir, files) {
   for (const f of files) {
@@ -724,7 +826,11 @@ function render() {
     result.textContent = "Checking the recording…";
   } else if (rec?.check?.ok) {
     result.className = "result good";
-    result.textContent = `✓ Recording successful: ${formatTime(rec.durationMs / 1000)}, sound OK, saved on this device.`;
+    result.textContent = `✓ Recording successful: ${formatTime(rec.durationMs / 1000)}, sound OK, saved on this device${rec.inFolder ? ` and in "${rec.inFolder}"` : ""}.`;
+    if (rec.folderProblem) {
+      result.className = "result warn";
+      result.textContent += ` ⚠ ${rec.folderProblem}`;
+    }
   } else if (rec?.check) {
     result.className = "result bad";
     result.textContent = `✗ Recording problem. ${rec.check.message} Listen to it, and tap Record again if needed.`;
@@ -747,6 +853,34 @@ function render() {
   const score = $("scoreInput");
   score.disabled = !c;
   if (document.activeElement !== score) score.value = c?.score ?? "";
+
+  // Storage folder
+  const fp = $("folderPrompt");
+  fp.hidden = !folderPrompt;
+  if (folderPrompt) {
+    $("fpText").textContent = !canPickFolder
+      ? "This device can't save straight into a folder (iPads can't). Recordings are kept safely on this device. At the end of the session, tap Export recordings (zip)."
+      : storageFolder
+        ? `Voice critiques will be saved into the folder "${storageFolder.name}". Is that right for this session?`
+        : "Where should the voice critiques be saved? Choose a folder (for example a USB stick or a folder in Documents). Every critique is saved into it as soon as you press Stop.";
+    $("fpUse").hidden = !canPickFolder || !storageFolder;
+    $("fpUse").textContent = storageFolder ? `Use "${storageFolder.name}"` : "";
+    $("fpChoose").hidden = !canPickFolder;
+    $("fpChoose").textContent = storageFolder ? "Choose a different folder" : "Choose folder";
+    $("fpChoose").className = storageFolder ? "btn btn-quiet" : "btn";
+    $("fpLater").textContent = canPickFolder ? "Not now" : "OK";
+  }
+  const fs = $("folderStatus");
+  fs.className = `folder-status${storageFolder && folderReady ? " ok" : storageFolder ? " warn" : ""}`;
+  fs.textContent = !canPickFolder
+    ? "Saved on this device. Use Export recordings (zip) at the end."
+    : storageFolder && folderReady
+      ? `Saving critiques into: ${storageFolder.name}`
+      : storageFolder
+        ? `Not saving into "${storageFolder.name}" yet`
+        : "No storage folder chosen";
+  $("folderChange").hidden = !canPickFolder;
+  $("folderChange").textContent = storageFolder && !folderReady ? "Use this folder" : storageFolder ? "Change" : "Choose folder";
 
   // Microphone and backup
   $("micStatus").textContent = stream ? `Listening: ${micLabel}` : "Microphone not started yet.";
@@ -867,6 +1001,10 @@ $("nextBtn").onclick = selectNext;
 $("micBtn").onclick = startMic;
 $("micSelect").onchange = () => { localStorage.setItem("critique-mic", $("micSelect").value); if (stream) startMic(); };
 $("backupBtn").onclick = toggleBackup;
+$("fpUse").onclick = confirmFolder;
+$("fpChoose").onclick = chooseStorageFolder;
+$("fpLater").onclick = () => { folderPrompt = false; render(); };
+$("folderChange").onclick = () => (storageFolder && !folderReady ? confirmFolder() : chooseStorageFolder());
 $("backupAlertRestart").onclick = () => { if (!backup) toggleBackup(); };
 $("backupAlertDismiss").onclick = () => { backupAlert = ""; render(); };
 $("backupExportBtn").onclick = exportBackups;
@@ -881,7 +1019,7 @@ $("scoreInput").oninput = (e) => {
   if (!c) return;
   c.score = e.target.value.trim();
   clearTimeout(scoreTimer);
-  scoreTimer = setTimeout(() => { saveProgram(); render(); }, 400);
+  scoreTimer = setTimeout(() => { saveProgram(); render(); autoSaveScores(); }, 600);
 };
 $("scoreInput").onkeydown = (e) => { if (e.key === "Enter") { e.target.blur(); selectNext(); } };
 navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
@@ -892,6 +1030,12 @@ document.addEventListener("keydown", (e) => {
 });
 
 (async function start() {
+  try {
+    storageFolder = (await reqValue((await db()).transaction("meta").objectStore("meta").get("folder"))) ?? null;
+    if (storageFolder) await folderAllowed(false);
+  } catch { storageFolder = null; }
+  // Each time the recorder opens, confirm where the critiques will be saved.
+  folderPrompt = true;
   try { $("adjInput").value = localStorage.getItem("critique-adjudicator") ?? ""; } catch { /* fine */ }
   try {
     const d = await db();
