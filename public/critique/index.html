@@ -32,6 +32,15 @@
     <input type="file" id="loadInput" accept=".csv,text/csv" hidden>
   </header>
 
+  <div id="backupAlert" class="backup-alert" role="alert" hidden>
+    <strong>⚠ Backup recording has stopped</strong>
+    <span id="backupAlertText"></span>
+    <span class="backup-alert-actions">
+      <button type="button" id="backupAlertRestart" class="btn btn-danger">Restart backup</button>
+      <button type="button" id="backupAlertDismiss" class="btn btn-quiet">Dismiss</button>
+    </span>
+  </div>
+
   <div id="notice" class="notice" role="status" hidden></div>
 
   <form id="addForm" class="add" hidden>
@@ -54,6 +63,7 @@
       <p class="now-title" id="nowTitle">Choose a competitor below</p>
       <p class="now-detail muted" id="nowDetail"></p>
       <p class="timer" id="timer">0:00</p>
+      <p class="result" id="result" role="status" hidden></p>
       <div class="controls">
         <button type="button" id="recBtn" class="big big-rec" disabled>● Record</button>
         <button type="button" id="stopBtn" class="big big-stop" disabled>■ Stop</button>
