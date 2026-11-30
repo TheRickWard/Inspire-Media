@@ -638,7 +638,7 @@ async function saveBackupsToFolder() {
     await writeToFolder(dir, files);
     notice(`Saved ${files.length} backup recording${files.length === 1 ? "" : "s"} into "${dir.name}". Keep ${files.length === 1 ? "it" : "them"} until all critiques are on the portal.`, "ok");
   } catch {
-    notice("Couldn't save into that folder. Check it isn't read-only and the drive has space, or use Save backups (zip).", "error");
+    notice("Couldn't save into that folder. Check it isn't read-only and the drive has space, or use Save as zip.", "error");
   }
 }
 

@@ -57,48 +57,34 @@
     </div>
   </form>
 
-  <section class="deck" aria-label="Recorder">
-    <div class="now" id="now">
-      <p class="label" id="nowLabel">Ready</p>
-      <p class="now-title" id="nowTitle">Choose a competitor below</p>
-      <p class="now-detail muted" id="nowDetail"></p>
-      <p class="timer" id="timer">0:00</p>
-      <p class="result" id="result" role="status" hidden></p>
-      <div class="controls">
-        <button type="button" id="recBtn" class="big big-rec" disabled>● Record</button>
-        <button type="button" id="stopBtn" class="big big-stop" disabled>■ Stop</button>
-        <button type="button" id="nextBtn" class="big big-quiet" disabled>Next ›</button>
-      </div>
-      <label class="score-box">Score
-        <input id="scoreInput" inputmode="decimal" maxlength="10" autocomplete="off" disabled placeholder="–">
-      </label>
-    </div>
-    <div class="side">
+  <section class="topbar" aria-label="Microphone, backup and adjudicator">
+    <div class="tb-mic">
       <label class="field">Microphone
         <select id="micSelect"><option value="">Default microphone</option></select>
       </label>
-      <div>
+      <div class="tb-level">
         <p class="label">Microphone level</p>
         <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
         <p class="small muted" id="micStatus">Microphone not started yet.</p>
-        <button type="button" id="micBtn" class="btn btn-quiet btn-small">Start microphone</button>
       </div>
-      <label class="field">Adjudicator
-        <input id="adjInput" maxlength="80" autocomplete="off" placeholder="e.g. Ms Smith">
-      </label>
-      <div class="backup" id="backupBox">
-        <p class="label">Backup recording</p>
-        <p class="small muted" id="backupStatus">Records everything, start to finish, in case a critique goes wrong.</p>
-        <div class="backup-actions">
-          <button type="button" id="backupBtn" class="btn btn-quiet btn-small">Start backup</button>
-          <button type="button" id="backupFolderBtn" class="btn btn-quiet btn-small" disabled>Save backups to folder</button>
-          <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save backups (zip)</button>
-        </div>
+      <button type="button" id="micBtn" class="btn btn-quiet btn-small">Start microphone</button>
+    </div>
+    <div class="backup" id="backupBox">
+      <p class="label">Backup recording</p>
+      <p class="small muted" id="backupStatus">Records everything, start to finish, in case a critique goes wrong.</p>
+      <div class="backup-actions">
+        <button type="button" id="backupBtn" class="btn btn-quiet btn-small">Start backup</button>
+        <button type="button" id="backupFolderBtn" class="btn btn-quiet btn-small" disabled>Save to folder</button>
+        <button type="button" id="backupExportBtn" class="btn btn-quiet btn-small" disabled>Save as zip</button>
       </div>
     </div>
+    <label class="field tb-adj">Adjudicator
+      <input id="adjInput" maxlength="80" autocomplete="off" placeholder="e.g. Ms Smith">
+    </label>
   </section>
 
-  <main>
+  <div class="workspace">
+    <main class="listcol">
     <div id="empty" class="empty">
       <h2>How to Use</h2>
       <ol>
@@ -117,7 +103,24 @@
       <span class="muted" id="progressText"></span>
     </div>
     <ul id="list" class="list"></ul>
-  </main>
+    </main>
+
+    <aside class="now" id="now" aria-label="Recorder">
+      <p class="label" id="nowLabel">Ready</p>
+      <p class="now-title" id="nowTitle">Choose a competitor</p>
+      <p class="now-detail muted" id="nowDetail"></p>
+      <p class="timer" id="timer">0:00</p>
+      <p class="result" id="result" role="status" hidden></p>
+      <div class="controls">
+        <button type="button" id="recBtn" class="big big-rec" disabled>● Record</button>
+        <button type="button" id="stopBtn" class="big big-stop" disabled>■ Stop</button>
+        <button type="button" id="nextBtn" class="big big-quiet" disabled>Next ›</button>
+      </div>
+      <label class="score-box">Score
+        <input id="scoreInput" inputmode="decimal" maxlength="10" autocomplete="off" disabled placeholder="–">
+      </label>
+    </aside>
+  </div>
 
   <footer class="foot muted">
     <span id="storage">Recordings are saved on this device as you go.</span>

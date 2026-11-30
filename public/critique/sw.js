@@ -1,7 +1,7 @@
 // Keeps the critique recorder's own files on the device so it opens with no
 // internet. Recordings are stored separately (IndexedDB) by app.mjs.
 // Change VERSION whenever any recorder file changes, so devices pick up the update.
-const VERSION = "critique-v3";
+const VERSION = "critique-v4";
 const FILES = [
   "/critique/index.html",
   "/critique/app.mjs",

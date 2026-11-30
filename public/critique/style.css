@@ -205,3 +205,60 @@ main { flex: 1; padding: 0 16px; }
 .backup.failed { border: 2px solid var(--red); background: #fdecec; }
 .backup.failed .label { color: #a3141a; }
 .backup-alert[hidden], .result[hidden] { display: none; }
+
+/* ---------- Layout (30 Nov): settings across the top, list on the left, recorder on the right ---------- */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr);
+  align-items: start;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.tb-mic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.tb-mic .meter { margin-top: 4px; }
+.tb-mic .small { margin: 4px 0 0; }
+.tb-mic #micBtn { grid-column: 1; justify-self: start; }
+.topbar .backup { justify-self: center; width: 100%; max-width: 460px; }
+.tb-adj { justify-self: end; width: 100%; max-width: 280px; }
+
+.workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: 0; }
+.listcol { padding: 0 16px; min-width: 0; }
+.now {
+  margin: 12px 16px 12px 0;
+  padding: 12px 14px;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+}
+.now-title { font-size: 1.3rem; }
+.timer { font-size: 1.6rem; margin: 4px 0 8px; }
+.result { font-size: 0.92rem; }
+.now .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.now .big { min-width: 0; min-height: 54px; padding: 0 10px; font-size: 1.05rem; }
+.now .big-rec { grid-column: 1 / -1; min-height: 62px; font-size: 1.2rem; }
+.score-box { margin-top: 10px; }
+
+/* Big screens: the page fits the window; the competitor list scrolls on its own and reaches up to the top bar. */
+@media (min-width: 901px) {
+  body { height: 100vh; height: 100dvh; overflow: hidden; }
+  .workspace { overflow: hidden; }
+  .listcol { overflow-y: auto; }
+  .now { position: static; max-height: calc(100% - 24px); overflow-y: auto; }
+  .filters { position: sticky; top: 0; z-index: 1; background: #fff; padding: 10px 0 8px; margin: 0; }
+  .list { margin-top: 0; }
+}
+
+@media (max-width: 1100px) {
+  .topbar { gap: 12px; }
+  .tb-mic { grid-template-columns: 1fr; }
+  .tb-mic #micBtn { grid-column: auto; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (max-width: 900px) {
+  .topbar { grid-template-columns: 1fr; }
+  .topbar .backup { max-width: none; }
+  .workspace { grid-template-columns: 1fr; }
+  .now { order: -1; position: static; margin: 12px 16px 0; }
+}
