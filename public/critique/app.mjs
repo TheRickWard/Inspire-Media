@@ -314,6 +314,8 @@ async function toggleBackup() {
     return;
   }
   backup.recorder.start(5000);
+  backupPart = 1;
+  backupNote = "";
   recordings.push(backup.rec);
   await putRecording({ ...backup.rec });
   keepAwake(true);
@@ -397,17 +399,55 @@ async function playableSeconds(blob, expected) {
 
 const QUIET_LEVEL = 0.15; // meter level; normal talking reaches 0.3 or more
 
+const BACKUP_PART_MS = 4 * 60 * 60 * 1000; // a new backup file every 4 hours
+let backupPart = 0; // which backup file of this run is recording (1, 2, 3…)
+let backupNote = ""; // "New backup file started…" shown in the backup box
+let rolling = false;
+
+const clockTime = (d = new Date()) => {
+  const h = d.getHours();
+  return `${h % 12 || 12}.${String(d.getMinutes()).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+};
+
+/** Start the next backup file first (so nothing is missed), then close and save the previous one. */
+async function rolloverBackup() {
+  if (!backup || rolling) return;
+  rolling = true;
+  const old = backup;
+  try {
+    const next = newRecorder("backup", null);
+    next.recorder.start(5000);
+    backup = next;
+    backupPart += 1;
+    recordings.push(next.rec);
+    await putRecording({ ...next.rec });
+  } catch {
+    rolling = false;
+    backupFailed("Couldn't start the next 4-hour backup file. Tap Restart backup.");
+    return;
+  }
+  await finish(old);
+  const saved = await autoSaveBackup(old.rec, true);
+  backupNote = `New backup file ${backupPart} started at ${clockTime()}. The previous 4-hour file is saved on this device${saved ? ` and in "${storageFolder.name}"` : ""}.`;
+  rolling = false;
+  render();
+}
+
 function tick() {
   const now = performance.now();
+  // Long sessions: the backup starts a fresh file every 4 hours, so no single file gets too big.
+  if (backup && !rolling && now - backup.started >= BACKUP_PART_MS) rolloverBackup();
   // Watch for recordings that have quietly stopped saving.
   if (critique && !critique.problem && (critique.recorder.state !== "recording" || now - critique.lastData > 6000)) {
     critique.flag("The recording stopped saving part-way through.");
   }
-  if (backup && (backup.recorder.state !== "recording" || now - backup.lastData > 15000)) {
+  if (backup && !rolling && (backup.recorder.state !== "recording" || now - backup.lastData > 15000)) {
     backupFailed(backup.recorder.state !== "recording" ? "The backup recording stopped by itself." : "The backup recording stopped saving.");
   }
   if (critique) $("timer").textContent = formatTime((performance.now() - critique.started) / 1000);
-  if (backup) $("backupStatus").textContent = `Recording backup: ${formatTime((performance.now() - backup.started) / 1000)}`;
+  if (backup) {
+    $("backupStatus").textContent = `Recording backup${backupPart > 1 ? ` (file ${backupPart})` : ""}: ${formatTime((performance.now() - backup.started) / 1000)}. A new file starts every 4 hours.`;
+  }
   if (!critique && !backup) { clearInterval(timerHandle); timerHandle = 0; }
 }
 
@@ -641,14 +681,16 @@ async function autoSaveCritique(rec) {
   await putRecording({ ...rec });
 }
 
-async function autoSaveBackup(rec) {
-  if (!storageFolder || !folderReady) return;
+async function autoSaveBackup(rec, quiet = false) {
+  if (!storageFolder || !folderReady) return false;
   try {
     await writeToFolder(storageFolder, [{ name: backupFileName(new Date(rec.startedAt), extensionFor(rec.mime)), blob: await recordingBlob(rec) }]);
-    notice(`Backup saved (${formatTime(rec.durationMs / 1000)}), also in "${storageFolder.name}".`, "ok");
+    if (!quiet) notice(`Backup saved (${formatTime(rec.durationMs / 1000)}), also in "${storageFolder.name}".`, "ok");
+    return true;
   } catch {
     backupAlert = `The backup is saved on this device, but couldn't be saved into the folder "${storageFolder.name}".`;
     render();
+    return false;
   }
 }
 
@@ -891,6 +933,8 @@ function render() {
   $("backupBtn").textContent = backup ? "Stop backup" : "Start backup";
   $("backupBtn").classList.toggle("btn-danger", !!backup);
   $("backupBox").classList.toggle("on", !!backup);
+  $("backupNote").textContent = backup ? backupNote : "";
+  $("backupNote").hidden = !backup || !backupNote;
   $("backupBox").classList.toggle("failed", !backup && !!backupAlert);
   $("backupExportBtn").disabled = !backups.length;
   $("backupFolderBtn").disabled = !backups.length;
