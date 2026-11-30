@@ -279,3 +279,6 @@ main { flex: 1; padding: 0 16px; }
 .folder-status.warn { color: #a3141a; }
 .link-btn { border: none; background: none; color: var(--purple); font-weight: 600; text-decoration: underline; padding: 0 4px; }
 .link-btn[hidden] { display: none; }
+
+.backup-note[hidden] { display: none; }
+.backup-note { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: #e6f6ed; color: #0b5e33; border: 1px solid var(--green); font-weight: 700; font-size: 0.85rem; }

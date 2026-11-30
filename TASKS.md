@@ -61,6 +61,8 @@
 
 ## Done
 
+- [x] 2026-11-30 – MediaCritiques backup: starts a new file automatically every 4 hours (next file starts before the old one closes, so nothing is missed); the backup box shows "New backup file 2 started at …" and which file is recording; the finished file is saved into the storage folder
+
 - [x] 2026-11-30 – MediaCritiques storage folder: on opening, a box asks to confirm (or choose) the folder voice critiques are saved into; the folder is remembered; every critique is saved into it as soon as Stop is pressed (plus backups and Scores.csv); top bar shows where it's saving; problems saving to the folder are flagged (recording stays safe on the device). iPads keep recordings on the device and use the zip
 
 - [x] 2026-11-30 – MediaCritiques layout: microphone, backup (centre) and adjudicator spread across the top; competitor list on the left reaching up to the top bar and scrolling on its own; smaller recorder box on the right
