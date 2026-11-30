@@ -32,7 +32,7 @@ async function EventDetails({ params }: { params: Promise<{ orgId: string; event
       </div>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Public page</h2>
+        <h2 className={h2}>Public Page</h2>
         <p className="text-sm text-slate-600">
           {published ? (
             <>Anyone can see the event details and program overview at <Link href={`/events/${eventId}`} className={link}>the public event page</Link>.</>
@@ -51,14 +51,14 @@ async function EventDetails({ params }: { params: Promise<{ orgId: string; event
           <a href={`/org/${orgId}/events/${eventId}/export`} className={buttonSecondary}>
             Download program CSV (for playback and critiques)
           </a>
-          <Link href={`/events/${eventId}/program`} className={buttonSecondary}>
+          <Link href={`/events/${eventId}/program`} target="_blank" rel="noopener" className={buttonSecondary}>
             Printable program
           </Link>
         </div>
       </section>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Program details for competitors</h2>
+        <h2 className={h2}>Program Details for Competitors</h2>
         <p className="text-sm">
           {event.schedule_public ? (
             <><span className="font-semibold text-emerald-700">Shown.</span> Competitors can see section numbers, sessions (days and times), item numbers and the printable program.</>
@@ -77,7 +77,7 @@ async function EventDetails({ params }: { params: Promise<{ orgId: string; event
       </section>
 
       <section className={`${card} space-y-3`}>
-        <h2 className={h2}>Online entries</h2>
+        <h2 className={h2}>Online Entries</h2>
         <p className="text-sm">
           <span className={entries.open ? "font-semibold text-emerald-700" : "font-semibold text-slate-700"}>{entries.message}.</span>{" "}
           {override === "auto"
@@ -103,7 +103,7 @@ async function EventDetails({ params }: { params: Promise<{ orgId: string; event
       </section>
 
       <section className={card}>
-        <h2 className={`${h2} mb-4`}>Event details</h2>
+        <h2 className={`${h2} mb-4`}>Event Details</h2>
         <ActionForm action={updateEvent.bind(null, orgId, eventId)} submitLabel="Save details">
           <EventFields values={event} />
         </ActionForm>

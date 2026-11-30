@@ -8,6 +8,7 @@
 - [ ] Rick: in Supabase > Authentication > URL Configuration, set Site URL to the live address and add https://inspire-media-tau.vercel.app/** to Redirect URLs (needed for reset links)
 - [ ] Have the Privacy and terms page checked; add CONTACT_EMAIL in Vercel
 - [ ] Set up a custom email sender in Supabase (the built-in one only sends a few emails an hour)
+- [ ] Rick to run `20261129060000_sponsor_logo_grant.sql` (fixes the sponsor logo save)
 - [ ] Switch Square and PayPal to live keys
 
 ### Portal stage 2 – Entries, cart, payments and receipts
@@ -34,12 +35,17 @@
 - [x] Music download by day, in item order
 - [x] Rick ran `20261129010000_hide_schedule.sql` in the Supabase SQL Editor
 - [x] Groups and troupes need at least 4 dancers: existing group/troupe sections set to 4, new ones default to 4, studio entries must give a dancer count, which is checked; count shown in cart, receipt and entries report
-- [ ] Rick to run `20261129020000_group_minimum.sql` in the Supabase SQL Editor
+- [x] Rick ran `20261129020000_group_minimum.sql` in the Supabase SQL Editor
+- [x] Copy a section into another competition (or this one), without entries
+- [x] Headings in title case (capital on each word except joining words like "and", "to")
 
 ### Venue tools
 - [x] Music playback (sound desk), offline: installable web app at /player (see Done)
 - [ ] Rick: try the Sound Desk player on the sound-desk Windows laptop and on an iPad (install it, load a music zip, then turn Wi-Fi off and play)
-- [ ] Voice critique recording (adjudicator), offline, with scores
+- [x] Voice critique recording (adjudicator), offline: Inspire MediaCritique at /critique (see Done)
+- [ ] Rick: try Inspire MediaCritique on the adjudicator's Windows laptop and on an iPad (install it, load the program CSV, turn Wi-Fi off, record a few, export, upload the zip on the Critiques tab)
+- [ ] Critique scores into the portal: import Scores.csv from the recorder's zip, organisers only (needs a new table)
+- [ ] MediaCritique: "Upload to portal" button inside the recorder when online
 
 ### Ideas noticed along the way
 - [ ] Ask competitors for a music title when they upload music (needs a database change)
@@ -55,6 +61,8 @@
 ## Done
 
 - [x] 2026-11-29 – Inspire MediaPlay: "Sound output" picker (Windows, Edge/Chrome) remembered on the device; falls back to the default output if the chosen one is unplugged; iPad shows to use Control Centre
+- [x] 2026-11-29 – Inspire MediaCritique (offline, installable web app at /critique): loads the portal's program CSV (names, items, sections, sessions only), Record/Stop per competitor saved on the device every second (recovered after a crash or closed tab), microphone picker and level meter, optional whole-session backup recording, Add competitor for late entries, score box, Export recordings zip ("12A - Jane Jones.webm" + Scores.csv). The Critiques tab's bulk upload now accepts that zip, and the tab links to the recorder; 9 recorder tests
+
 - [x] 2026-11-28 – Player renamed "Inspire MediaPlay" (title, heading, app name; "MediaPlay" under the icon)
 - [x] 2026-11-28 – Sound Desk: music check on import: every song (list and USB) is opened and measured; empty, unplayable or very short (under 5 s) songs are highlighted red, and a "Music check" box under the USB panel lists them
 - [x] 2026-11-28 – Sound Desk: Scratch button on each song: greyed out and crossed through, can't be played, skipped by "Play next", Unscratch puts it back

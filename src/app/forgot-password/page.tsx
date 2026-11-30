@@ -18,7 +18,7 @@ export default function ForgotPasswordPage({ searchParams }: PageProps<"/forgot-
   return (
     <div className="mx-auto max-w-md space-y-6">
       <div>
-        <h1 className={h1}>Forgot your password?</h1>
+        <h1 className={h1}>Forgot Your Password?</h1>
         <p className={`${muted} mt-1`}>Enter your email and we&apos;ll send you a link to choose a new one.</p>
       </div>
       <Suspense>

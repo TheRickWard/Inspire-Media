@@ -36,7 +36,7 @@ async function Dancers() {
     <div className="space-y-8">
       <div>
         <p className={muted}><Link href="/dashboard" className={link}>Dashboard</Link> /</p>
-        <h1 className={h1}>My dancers</h1>
+        <h1 className={h1}>My Dancers</h1>
         <p className={`${muted} mt-1 max-w-2xl`}>
           Add each dancer once, then choose them when entering a competition. Parents add their own children here. Studios don&apos;t need to: they can make a studio entry with just the studio name.
           We only keep the name, date of birth (to check age groups) and studio. You are the contact for every dancer you add.
@@ -64,7 +64,7 @@ async function Dancers() {
       </section>
 
       <section className={card}>
-        <h2 className={`${h2} mb-3`}>Add a dancer</h2>
+        <h2 className={`${h2} mb-3`}>Add a Dancer</h2>
         <ActionForm action={addDancer} submitLabel="Add dancer" className="grid gap-3 sm:grid-cols-4 sm:items-end">
           <DancerFields />
         </ActionForm>

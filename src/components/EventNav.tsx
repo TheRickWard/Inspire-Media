@@ -4,7 +4,7 @@ import { link, muted } from "@/components/ui";
 const tabs = [
   { key: "details", label: "Details", path: "" },
   { key: "program", label: "Program", path: "/program" },
-  { key: "sections", label: "Sections & sessions", path: "/sections" },
+  { key: "sections", label: "Sections & Sessions", path: "/sections" },
   { key: "payments", label: "Payments", path: "/payments" },
   { key: "music", label: "Music", path: "/music" },
   { key: "critiques", label: "Critiques", path: "/critiques" },

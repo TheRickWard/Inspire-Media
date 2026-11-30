@@ -138,6 +138,7 @@ const sectionSchema = z.object({
   session_id: z.string().transform((v) => (v === "" ? null : v)).pipe(z.uuid().nullable()),
   genre: text(100),
   age_group: text(100),
+  sponsor_name: text(200),
   entry_fee: z
     .string()
     .trim()
@@ -154,6 +155,7 @@ function readSection(formData: FormData) {
     session_id: get("session_id"),
     genre: get("genre"),
     age_group: get("age_group"),
+    sponsor_name: get("sponsor_name"),
     entry_fee: get("entry_fee"),
     min_age: get("min_age"),
     max_age: get("max_age"),
@@ -194,6 +196,31 @@ export async function updateSection(sectionId: string, _prev: FormState, formDat
   if (!data?.length) return fail("You don't have permission to change this section.");
   refresh();
   return done("Saved.");
+}
+
+/** Copy a section (name, genre, age group, fee, age and dancer limits) into another competition, or this one. No entries are copied. */
+export async function copySection(sectionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireUser();
+  const target = z.uuid().safeParse(String(formData.get("target_event_id") ?? ""));
+  if (!target.success) return fail("Please choose a competition to copy to.");
+
+  const supabase = await createSupabase();
+  const { data: s } = await supabase
+    .from("sections")
+    .select("event_id, name, genre, age_group, entry_fee_cents, min_age, max_age, min_dancers, max_dancers")
+    .eq("id", sectionId)
+    .maybeSingle();
+  if (!s) return fail("That section no longer exists.");
+  const { data: event } = await supabase.from("events").select("name").eq("id", target.data).maybeSingle();
+  if (!event) return fail("That competition no longer exists.");
+
+  const { event_id, ...values } = s;
+  const { data: last } = await supabase.from("sections").select("position").eq("event_id", target.data).order("position", { ascending: false }).limit(1).maybeSingle();
+  // The copy gets no section number or session: those belong to the other competition's program.
+  const { error } = await supabase.from("sections").insert({ ...values, event_id: target.data, code: null, session_id: null, position: (last?.position ?? 0) + 1 });
+  if (error) return fail(error.message.includes("row-level security") ? "You don't have permission to add sections to that competition." : friendlyDbError(error.message));
+  refresh();
+  return done(event_id === target.data ? `Copy of "${s.name}" added to this competition.` : `"${s.name}" copied to ${event.name}.`);
 }
 
 export async function deleteSection(sectionId: string): Promise<FormState> {

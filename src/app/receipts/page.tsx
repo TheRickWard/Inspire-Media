@@ -19,7 +19,7 @@ async function Receipts() {
     <div className="space-y-6">
       <div>
         <p className={muted}><Link href="/dashboard" className={link}>Dashboard</Link> /</p>
-        <h1 className={h1}>My receipts</h1>
+        <h1 className={h1}>My Receipts</h1>
       </div>
       {(orders ?? []).length === 0 ? (
         <p className={muted}>No payments yet. Once you pay for entries, your receipts appear here.</p>

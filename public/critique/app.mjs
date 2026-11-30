@@ -1,0 +1,706 @@
+// Critique recorder screen. Recordings are saved on this device (IndexedDB)
+// every second while recording, so a crash, flat battery or closed tab loses
+// almost nothing. The page itself is kept offline by sw.js.
+import {
+  buildZip, extensionFor, formatTime, levelFromBytes, pickMimeType, programFromCsv, recordingFileName, scoresCsv, uniqueNames,
+} from "/critique/core.mjs";
+
+const $ = (id) => document.getElementById(id);
+const audio = $("audio");
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // the portal's limit per critique
+
+// ---------- Saved data (IndexedDB) ----------
+const DB_NAME = "inspire-critique";
+let dbPromise;
+function db() {
+  dbPromise ??= new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("meta");
+      req.result.createObjectStore("recordings", { keyPath: "id" });
+      req.result.createObjectStore("chunks", { keyPath: ["recId", "seq"] });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+async function tx(stores, mode, fn) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction(stores, mode);
+    const result = fn(t);
+    t.oncomplete = () => resolve(result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error ?? new Error("Saving was cancelled."));
+  });
+}
+const reqValue = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const putMeta = (key, value) => tx(["meta"], "readwrite", (t) => t.objectStore("meta").put(value, key));
+const putRecording = (rec) => tx(["recordings"], "readwrite", (t) => t.objectStore("recordings").put(rec));
+
+async function recordingChunks(recId) {
+  const d = await db();
+  const range = IDBKeyRange.bound([recId, 0], [recId, Infinity]);
+  const rows = await reqValue(d.transaction("chunks").objectStore("chunks").getAll(range));
+  return rows.sort((a, b) => a.seq - b.seq).map((r) => r.blob);
+}
+async function recordingBlob(rec) {
+  return new Blob(await recordingChunks(rec.id), { type: rec.mime.split(";")[0] || "audio/webm" });
+}
+async function deleteRecording(recId) {
+  await tx(["recordings", "chunks"], "readwrite", (t) => {
+    t.objectStore("recordings").delete(recId);
+    t.objectStore("chunks").delete(IDBKeyRange.bound([recId, 0], [recId, Infinity]));
+  });
+  recordings = recordings.filter((r) => r.id !== recId);
+}
+
+// ---------- State ----------
+let competitors = []; // { key, pos, item, performer, studio, section, session, scratched, late, score }
+let sessions = [];
+let listName = "";
+let recordings = []; // { id, kind: "critique" | "backup", key, mime, startedAt, durationMs, size, status, recovered }
+let selected = null; // competitor key
+let sessionFilter = "";
+let search = "";
+let confirmClear = false;
+let confirmDelete = null; // competitor key waiting for a second tap
+let confirmRerecord = false;
+
+let stream = null;
+let micLabel = "";
+let audioCtx = null;
+let analyser = null;
+let meterFrame = 0;
+let wakeLock = null;
+let critique = null; // { rec, recorder, seq, started }
+let backup = null; // same shape
+let timerHandle = 0;
+const mimeType = typeof MediaRecorder !== "undefined" ? pickMimeType((t) => MediaRecorder.isTypeSupported(t)) : "";
+
+const latestFor = (key) => recordings
+  .filter((r) => r.kind === "critique" && r.key === key && r.status === "saved")
+  .sort((a, b) => b.startedAt - a.startedAt)[0] ?? null;
+const byKey = (key) => competitors.find((c) => c.key === key) ?? null;
+const describe = (c) => [c.item ? `Item ${c.item}` : "", c.performer].filter(Boolean).join(" – ");
+
+function notice(text, kind = "") {
+  const n = $("notice");
+  n.textContent = text;
+  n.className = `notice ${kind}`;
+  n.hidden = !text;
+}
+
+async function saveProgram() {
+  await putMeta("program", { listName, competitors, sessions });
+}
+
+// ---------- Microphone ----------
+async function listMics() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  const sel = $("micSelect");
+  const chosen = localStorage.getItem("critique-mic") ?? "";
+  sel.innerHTML = "";
+  sel.append(new Option("Default microphone", ""));
+  devices.forEach((d, i) => {
+    if (d.deviceId === "default" || !d.deviceId) return;
+    sel.append(new Option(d.label || `Microphone ${i + 1}`, d.deviceId));
+  });
+  sel.value = [...sel.options].some((o) => o.value === chosen) ? chosen : "";
+}
+
+async function startMic() {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    notice("This browser can't record. Use Chrome or Edge on Windows, or Safari on an iPad.", "error");
+    return false;
+  }
+  const deviceId = $("micSelect").value;
+  try {
+    const next = await navigator.mediaDevices.getUserMedia({
+      audio: deviceId ? { deviceId: { exact: deviceId } } : true,
+    });
+    stopMic();
+    stream = next;
+    const track = stream.getAudioTracks()[0];
+    micLabel = track?.label || "Microphone";
+    track?.addEventListener("ended", () => {
+      notice("The microphone was disconnected. What was recorded so far is saved. Plug it back in and tap Start microphone.", "error");
+      stopRecorders();
+      stopMic();
+      render();
+    });
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    drawMeter();
+    await listMics(); // names appear once permission is given
+    if (deviceId) $("micSelect").value = deviceId;
+    notice("");
+    return true;
+  } catch (e) {
+    const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+    notice(denied
+      ? "Microphone access was blocked. Allow the microphone for this site (the icon in the address bar, or iPad Settings › Safari › Microphone), then try again."
+      : "Couldn't start that microphone. Check it's plugged in, or choose another.", "error");
+    return false;
+  } finally {
+    render();
+  }
+}
+
+function stopMic() {
+  cancelAnimationFrame(meterFrame);
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  analyser = null;
+  $("meterBar").style.width = "0";
+}
+
+function drawMeter() {
+  if (!analyser) return;
+  const bytes = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(bytes);
+  const level = levelFromBytes(bytes);
+  const bar = $("meterBar");
+  bar.style.width = `${Math.round(level * 100)}%`;
+  bar.className = level > 0.92 ? "loud" : level > 0.08 ? "good" : "";
+  meterFrame = requestAnimationFrame(drawMeter);
+}
+
+// ---------- Recording ----------
+function newRecorder(kind, key) {
+  const recorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
+  const rec = {
+    id: `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    kind,
+    key,
+    mime: recorder.mimeType || mimeType || "audio/webm",
+    startedAt: Date.now(),
+    durationMs: 0,
+    size: 0,
+    status: "recording",
+    mic: micLabel,
+  };
+  const state = { rec, recorder, seq: 0, started: performance.now(), saving: Promise.resolve() };
+  recorder.ondataavailable = (ev) => {
+    if (!ev.data || ev.data.size === 0) return;
+    const seq = state.seq++;
+    rec.size += ev.data.size;
+    rec.durationMs = Math.round(performance.now() - state.started);
+    // Each second is saved straight away, in order.
+    state.saving = state.saving.then(() => tx(["chunks", "recordings"], "readwrite", (t) => {
+      t.objectStore("chunks").put({ recId: rec.id, seq, blob: ev.data });
+      t.objectStore("recordings").put({ ...rec });
+    })).catch(() => {
+      notice("This device is out of space, so recording can't be saved. Export and clear old recordings.", "error");
+    });
+  };
+  state.finished = new Promise((resolve) => {
+    recorder.onstop = () => resolve();
+  });
+  recorder.onerror = () => notice("Recording stopped because of a problem with the microphone. What was recorded so far is saved.", "error");
+  return state;
+}
+
+async function finish(state) {
+  if (!state) return;
+  if (state.recorder.state !== "inactive") state.recorder.stop();
+  await state.finished;
+  await state.saving;
+  state.rec.status = "saved";
+  state.rec.durationMs = Math.round(performance.now() - state.started);
+  await putRecording({ ...state.rec });
+  const i = recordings.findIndex((r) => r.id === state.rec.id);
+  if (i === -1) recordings.push(state.rec); else recordings[i] = state.rec;
+}
+
+async function startCritique() {
+  const c = byKey(selected);
+  if (!c || critique) return;
+  if (latestFor(c.key) && !confirmRerecord) {
+    confirmRerecord = true;
+    render();
+    return;
+  }
+  confirmRerecord = false;
+  if (!stream && !(await startMic())) return;
+  try {
+    critique = newRecorder("critique", c.key);
+  } catch {
+    notice("Couldn't start recording on this device.", "error");
+    return;
+  }
+  recordings.push(critique.rec);
+  await putRecording({ ...critique.rec });
+  critique.recorder.start(1000);
+  keepAwake(true);
+  if (!timerHandle) timerHandle = setInterval(tick, 250);
+  notice("");
+  render();
+}
+
+async function stopCritique() {
+  if (!critique) return;
+  const state = critique;
+  critique = null;
+  await finish(state);
+  if (!backup) keepAwake(false);
+  const c = byKey(state.rec.key);
+  if (state.rec.size > 0) {
+    // Keep only the newest recording for each competitor.
+    for (const r of recordings.filter((x) => x.kind === "critique" && x.key === state.rec.key && x.id !== state.rec.id)) {
+      await deleteRecording(r.id);
+    }
+  }
+  if (state.rec.size === 0) {
+    await deleteRecording(state.rec.id);
+    notice("Nothing was recorded. Check the microphone level bar moves, then try again.", "error");
+  } else if (state.rec.size > MAX_UPLOAD_BYTES) {
+    notice(`Saved, but ${describe(c)} is over 20 MB, which is too big to upload to the portal. Keep critiques under about 40 minutes.`, "error");
+  } else {
+    notice(`Saved: ${describe(c)} (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+  }
+  render();
+  $("scoreInput").focus({ preventScroll: true });
+}
+
+async function toggleBackup() {
+  if (backup) {
+    const state = backup;
+    backup = null;
+    await finish(state);
+    if (!critique) keepAwake(false);
+    notice(`Backup saved (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+    render();
+    return;
+  }
+  if (!stream && !(await startMic())) return;
+  try {
+    backup = newRecorder("backup", null);
+  } catch {
+    notice("Couldn't start the backup recording on this device.", "error");
+    return;
+  }
+  recordings.push(backup.rec);
+  await putRecording({ ...backup.rec });
+  backup.recorder.start(5000);
+  keepAwake(true);
+  if (!timerHandle) timerHandle = setInterval(tick, 250);
+  render();
+}
+
+function stopRecorders() {
+  if (critique) stopCritique();
+  if (backup) toggleBackup();
+}
+
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen");
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { /* not supported or not allowed: fine */ }
+}
+
+function tick() {
+  if (critique) $("timer").textContent = formatTime((performance.now() - critique.started) / 1000);
+  if (backup) $("backupStatus").textContent = `Recording backup: ${formatTime((performance.now() - backup.started) / 1000)}`;
+  if (!critique && !backup) { clearInterval(timerHandle); timerHandle = 0; }
+}
+
+// ---------- Playback ----------
+let playingKey = null;
+async function playBack(key) {
+  if (playingKey === key) {
+    audio.pause();
+    playingKey = null;
+    render();
+    return;
+  }
+  const rec = latestFor(key);
+  if (!rec) return;
+  if (audio.src) URL.revokeObjectURL(audio.src);
+  audio.src = URL.createObjectURL(await recordingBlob(rec));
+  playingKey = key;
+  audio.play().catch(() => { playingKey = null; render(); });
+  render();
+}
+audio.addEventListener("ended", () => { playingKey = null; render(); });
+
+// ---------- Loading, adding, exporting ----------
+async function loadProgram(file) {
+  try {
+    const parsed = programFromCsv(await file.text());
+    // Keep recordings and scores for competitors already here (matched by item number and name).
+    const old = new Map(competitors.map((c) => [`${c.item}|${c.performer}`.toLowerCase(), c]));
+    const late = competitors.filter((c) => c.late);
+    const keepKeys = new Map();
+    for (const c of parsed.competitors) {
+      const was = old.get(`${c.item}|${c.performer}`.toLowerCase());
+      if (was) { keepKeys.set(was.key, c.key); c.score = was.score ?? ""; }
+    }
+    for (const r of recordings) {
+      if (r.kind === "critique" && keepKeys.has(r.key)) {
+        r.key = keepKeys.get(r.key);
+        await putRecording(r);
+      }
+    }
+    competitors = [...parsed.competitors, ...late.filter((c) => !parsed.competitors.some((p) => p.item && p.item === c.item))];
+    sessions = parsed.sessions;
+    listName = file.name.replace(/\.csv$/i, "").replace(/-program$/i, "").replace(/-/g, " ");
+    selected = competitors.find((c) => !c.scratched)?.key ?? null;
+    sessionFilter = "";
+    await saveProgram();
+    notice(`Loaded ${parsed.competitors.length} competitors. They're saved on this device.`, "ok");
+    navigator.storage?.persist?.().catch(() => {});
+  } catch (e) {
+    notice(e instanceof Error ? e.message : "Couldn't read that file.", "error");
+  }
+  render();
+}
+
+async function addCompetitor(ev) {
+  ev.preventDefault();
+  const performer = $("addName").value.trim();
+  if (!performer) return;
+  const c = {
+    key: `late-${Date.now()}`,
+    pos: competitors.length,
+    item: $("addItem").value.trim().toUpperCase(),
+    performer,
+    studio: "",
+    section: $("addSection").value.trim(),
+    session: sessionFilter,
+    scratched: false,
+    late: true,
+    score: "",
+  };
+  // Put a numbered late entry after the last competitor with an earlier item number.
+  const num = (s) => { const m = /^(\d+)([A-Z]*)$/.exec(s ?? ""); return m ? Number(m[1]) * 100 + (m[2] ? m[2].charCodeAt(0) - 64 : 0) : null; };
+  let at = competitors.length;
+  if (num(c.item) != null) {
+    const before = competitors.map((x, i) => [num(x.item), i]).filter(([n]) => n != null && n <= num(c.item));
+    if (before.length) at = before[before.length - 1][1] + 1;
+  }
+  competitors.splice(at, 0, c);
+  competitors.forEach((x, i) => { x.pos = i; });
+  selected = c.key;
+  $("addForm").reset();
+  $("addForm").hidden = true;
+  await saveProgram();
+  notice(`Added ${describe(c)}.`, "ok");
+  render();
+}
+
+function download(chunks, name) {
+  const url = URL.createObjectURL(new Blob(chunks, { type: "application/zip" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+const safe = (s) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+const stamp = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+async function exportRecordings() {
+  const list = competitors.filter((c) => latestFor(c.key));
+  if (!list.length && !competitors.some((c) => c.score)) {
+    notice("There are no recordings to export yet.", "error");
+    return;
+  }
+  notice("Making the zip…");
+  try {
+    const files = [];
+    for (const c of list) {
+      const rec = latestFor(c.key);
+      files.push({ name: recordingFileName(c, extensionFor(rec.mime)), data: new Uint8Array(await (await recordingBlob(rec)).arrayBuffer()) });
+    }
+    const names = uniqueNames(files.map((f) => f.name));
+    files.forEach((f, i) => { f.name = names[i]; });
+    const adjudicator = $("adjInput").value.trim();
+    const scored = competitors.map((c) => ({ ...c, recorded: !!latestFor(c.key) }));
+    if (scored.some((c) => c.score)) {
+      files.push({ name: "Scores.csv", data: new TextEncoder().encode(scoresCsv(scored, adjudicator)) });
+    }
+    const name = safe(["Critiques", listName, adjudicator, stamp()].filter(Boolean).join(" - ")) + ".zip";
+    download(buildZip(files), name);
+    const unnumbered = list.filter((c) => !c.item).length;
+    notice(
+      `Exported ${list.length} recording${list.length === 1 ? "" : "s"}. On the portal, open the competition's Critiques tab and choose this zip under Upload Recordings.` +
+        (unnumbered ? ` ${unnumbered} ha${unnumbered === 1 ? "s" : "ve"} no item number, so add ${unnumbered === 1 ? "it" : "them"} with "Add critique" on the right entry.` : ""),
+      "ok",
+    );
+  } catch {
+    notice("Couldn't make the zip. This device may be low on memory or space.", "error");
+  }
+}
+
+async function exportBackups() {
+  const list = recordings.filter((r) => r.kind === "backup" && r.status === "saved").sort((a, b) => a.startedAt - b.startedAt);
+  if (!list.length) return;
+  notice("Making the backup zip…");
+  try {
+    const files = [];
+    for (const [i, r] of list.entries()) {
+      const t = new Date(r.startedAt);
+      const when = `${t.getHours()}.${String(t.getMinutes()).padStart(2, "0")}`;
+      files.push({ name: `Backup ${i + 1} - started ${when}.${extensionFor(r.mime)}`, data: new Uint8Array(await (await recordingBlob(r)).arrayBuffer()) });
+    }
+    download(buildZip(files), safe(["Critique backups", listName, stamp()].filter(Boolean).join(" - ")) + ".zip");
+    notice(`Saved ${list.length} backup recording${list.length === 1 ? "" : "s"} as a zip. Keep it until all critiques are on the portal.`, "ok");
+  } catch {
+    notice("Couldn't make the backup zip. This device may be low on memory or space.", "error");
+  }
+}
+
+async function clearAll() {
+  if (!confirmClear) { confirmClear = true; render(); setTimeout(() => { confirmClear = false; render(); }, 4000); return; }
+  confirmClear = false;
+  await tx(["meta", "recordings", "chunks"], "readwrite", (t) => {
+    t.objectStore("recordings").clear();
+    t.objectStore("chunks").clear();
+    t.objectStore("meta").delete("program");
+  });
+  competitors = []; sessions = []; recordings = []; listName = ""; selected = null;
+  notice("Cleared. All competitors and recordings were removed from this device.", "ok");
+  render();
+}
+
+async function removeRecording(key) {
+  if (confirmDelete !== key) { confirmDelete = key; render(); setTimeout(() => { if (confirmDelete === key) { confirmDelete = null; render(); } }, 4000); return; }
+  confirmDelete = null;
+  const rec = latestFor(key);
+  if (rec) await deleteRecording(rec.id);
+  if (playingKey === key) { audio.pause(); playingKey = null; }
+  render();
+}
+
+// ---------- Screen ----------
+function visible() {
+  const q = search.trim().toLowerCase();
+  return competitors.filter((c) =>
+    (!sessionFilter || c.session === sessionFilter || c.late && !c.session) &&
+    (!q || `${c.item} ${c.performer} ${c.section} ${c.studio}`.toLowerCase().includes(q)));
+}
+
+function selectNext() {
+  const list = visible();
+  const from = list.findIndex((c) => c.key === selected);
+  const next = list.slice(from + 1).find((c) => !c.scratched && !latestFor(c.key)) ?? list.slice(from + 1).find((c) => !c.scratched);
+  if (next) select(next.key);
+}
+
+function select(key) {
+  if (critique) return;
+  selected = key;
+  confirmRerecord = false;
+  render();
+  document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+function render() {
+  const has = competitors.length > 0;
+  const c = byKey(selected);
+  const rec = c ? latestFor(c.key) : null;
+
+  $("listName").textContent = has ? `${listName || "Program"} · ${competitors.length} competitors` : "No competitors loaded";
+  $("empty").hidden = has;
+  $("filters").hidden = !has;
+  $("exportBtn").disabled = !recordings.some((r) => r.kind === "critique" && r.status === "saved") && !competitors.some((x) => x.score);
+  $("clearBtn").disabled = (!has && !recordings.length) || !!critique || !!backup;
+  $("clearBtn").textContent = confirmClear ? "Tap again to clear all" : "Clear all";
+  $("clearBtn").classList.toggle("btn-danger", confirmClear);
+  $("loadBtn").disabled = !!critique;
+
+  // Recorder panel
+  const now = $("now");
+  now.className = `now${critique ? " recording" : rec ? " done" : ""}`;
+  $("nowLabel").textContent = critique ? "● Recording" : !c ? "Ready" : rec ? `Recorded ${formatTime(rec.durationMs / 1000)}${rec.recovered ? " (recovered)" : ""}` : c.scratched ? "Scratched" : "Up now";
+  $("nowTitle").textContent = c ? describe(c) : has ? "Choose a competitor below" : "Load the program to start";
+  $("nowDetail").textContent = c ? [c.section, c.studio && c.studio !== c.performer ? c.studio : ""].filter(Boolean).join(" · ") : "";
+  if (!critique) $("timer").textContent = rec ? formatTime(rec.durationMs / 1000) : "0:00";
+  $("recBtn").disabled = !c || !!critique;
+  $("recBtn").textContent = confirmRerecord ? "Tap again to record over it" : rec ? "● Record again" : "● Record";
+  $("recBtn").classList.toggle("confirm", confirmRerecord);
+  $("stopBtn").disabled = !critique;
+  $("nextBtn").disabled = !has || !!critique;
+  const score = $("scoreInput");
+  score.disabled = !c;
+  if (document.activeElement !== score) score.value = c?.score ?? "";
+
+  // Microphone and backup
+  $("micStatus").textContent = stream ? `Listening: ${micLabel}` : "Microphone not started yet.";
+  $("micBtn").textContent = stream ? "Restart microphone" : "Start microphone";
+  $("micBtn").disabled = !!critique || !!backup;
+  $("micSelect").disabled = !!critique || !!backup;
+  const backups = recordings.filter((r) => r.kind === "backup" && r.status === "saved");
+  $("backupBtn").textContent = backup ? "Stop backup" : "Start backup";
+  $("backupBtn").classList.toggle("btn-danger", !!backup);
+  $("backupBox").classList.toggle("on", !!backup);
+  $("backupExportBtn").disabled = !backups.length;
+  if (!backup) {
+    $("backupStatus").textContent = backups.length
+      ? `${backups.length} backup${backups.length === 1 ? "" : "s"} saved on this device (${formatTime(backups.reduce((n, r) => n + r.durationMs, 0) / 1000)} in total).`
+      : "Records everything, start to finish, in case a critique goes wrong.";
+  }
+
+  // Sessions and search
+  const sel = $("sessionSelect");
+  const want = ["", ...sessions].join("|");
+  if (sel.dataset.list !== want) {
+    sel.innerHTML = "";
+    sel.append(new Option("All sessions", ""));
+    sessions.forEach((s) => sel.append(new Option(s, s)));
+    sel.dataset.list = want;
+  }
+  sel.value = sessionFilter;
+  sel.hidden = sessions.length === 0;
+  const list = visible();
+  const done = list.filter((x) => latestFor(x.key)).length;
+  $("progressText").textContent = `${done} of ${list.filter((x) => !x.scratched).length} recorded`;
+
+  // List
+  const ul = $("list");
+  ul.innerHTML = "";
+  for (const x of list) {
+    const r = latestFor(x.key);
+    const li = document.createElement("li");
+    li.className = `row${x.key === selected ? " selected" : ""}${r ? " recorded" : ""}${x.scratched ? " scratched" : ""}${critique?.rec.key === x.key ? " recording" : ""}`;
+    li.dataset.key = x.key;
+
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "pick";
+    pick.disabled = !!critique;
+    pick.innerHTML = `<span class="item"></span><span class="who"><strong></strong><small></small></span>`;
+    pick.querySelector(".item").textContent = x.item || "–";
+    pick.querySelector("strong").textContent = x.performer;
+    pick.querySelector("small").textContent = [x.section, x.studio && x.studio !== x.performer ? x.studio : ""].filter(Boolean).join(" · ");
+    const tags = [];
+    if (x.late) tags.push(["Late", "tag-late"]);
+    if (x.scratched) tags.push(["Scratched", "tag-scratched"]);
+    for (const [label, cls] of tags) {
+      const t = document.createElement("span");
+      t.className = `tag ${cls}`;
+      t.textContent = label;
+      pick.querySelector("strong").append(t);
+    }
+    pick.onclick = () => select(x.key);
+    li.append(pick);
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = critique?.rec.key === x.key ? "● Recording" : r ? `✓ ${formatTime(r.durationMs / 1000)}` : "";
+    if (x.score) {
+      const s = document.createElement("span");
+      s.className = "score";
+      s.textContent = `Score ${x.score}`;
+      status.append(s);
+    }
+    li.append(status);
+
+    const tools = document.createElement("span");
+    tools.className = "tools";
+    if (r) {
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "tool";
+      play.textContent = playingKey === x.key ? "Pause" : "▶ Listen";
+      play.disabled = !!critique;
+      play.onclick = () => playBack(x.key);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = `tool${confirmDelete === x.key ? " confirm" : ""}`;
+      del.textContent = confirmDelete === x.key ? "Tap to delete" : "Delete";
+      del.disabled = !!critique;
+      del.onclick = () => removeRecording(x.key);
+      tools.append(play, del);
+    }
+    li.append(tools);
+    ul.append(li);
+  }
+}
+
+async function showStorage() {
+  try {
+    const est = await navigator.storage?.estimate?.();
+    const persisted = await navigator.storage?.persisted?.();
+    const used = est?.usage ? ` (${(est.usage / 1024 / 1024).toFixed(0)} MB used)` : "";
+    $("storage").textContent = `Recordings are saved on this device as you go${used}${persisted ? ", protected from automatic clean-up" : ""}.`;
+  } catch { /* fine */ }
+}
+
+// ---------- Wiring ----------
+$("loadBtn").onclick = () => $("loadInput").click();
+$("loadInput").onchange = (e) => { const f = e.target.files?.[0]; if (f) loadProgram(f); e.target.value = ""; };
+$("addBtn").onclick = () => { $("addForm").hidden = !$("addForm").hidden; if (!$("addForm").hidden) $("addName").focus(); };
+$("addCancel").onclick = () => { $("addForm").reset(); $("addForm").hidden = true; };
+$("addForm").onsubmit = addCompetitor;
+$("exportBtn").onclick = exportRecordings;
+$("clearBtn").onclick = clearAll;
+$("recBtn").onclick = startCritique;
+$("stopBtn").onclick = stopCritique;
+$("nextBtn").onclick = selectNext;
+$("micBtn").onclick = startMic;
+$("micSelect").onchange = () => { localStorage.setItem("critique-mic", $("micSelect").value); if (stream) startMic(); };
+$("backupBtn").onclick = toggleBackup;
+$("backupExportBtn").onclick = exportBackups;
+$("adjInput").oninput = () => localStorage.setItem("critique-adjudicator", $("adjInput").value);
+$("sessionSelect").onchange = (e) => { sessionFilter = e.target.value; render(); };
+$("searchInput").oninput = (e) => { search = e.target.value; render(); };
+let scoreTimer = 0;
+$("scoreInput").oninput = (e) => {
+  const c = byKey(selected);
+  if (!c) return;
+  c.score = e.target.value.trim();
+  clearTimeout(scoreTimer);
+  scoreTimer = setTimeout(() => { saveProgram(); render(); }, 400);
+};
+$("scoreInput").onkeydown = (e) => { if (e.key === "Enter") { e.target.blur(); selectNext(); } };
+navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
+window.addEventListener("beforeunload", (e) => { if (critique || backup) e.preventDefault(); });
+document.addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLButtonElement) return;
+  if (e.code === "Space") { e.preventDefault(); if (critique) stopCritique(); else startCritique(); }
+});
+
+(async function start() {
+  try { $("adjInput").value = localStorage.getItem("critique-adjudicator") ?? ""; } catch { /* fine */ }
+  try {
+    const d = await db();
+    const t = d.transaction(["meta", "recordings"], "readonly");
+    const [program, recs] = await Promise.all([reqValue(t.objectStore("meta").get("program")), reqValue(t.objectStore("recordings").getAll())]);
+    if (program) ({ listName, competitors, sessions } = program);
+    recordings = recs;
+    // Anything still marked "recording" was cut off (closed tab, crash, flat battery): keep what was saved.
+    const cut = recordings.filter((r) => r.status === "recording");
+    for (const r of cut) {
+      const chunks = await recordingChunks(r.id);
+      if (!chunks.length) { await deleteRecording(r.id); continue; }
+      r.status = "saved";
+      r.recovered = true;
+      await putRecording(r);
+    }
+    if (cut.length) notice(`Recovered ${cut.length} recording${cut.length === 1 ? "" : "s"} that ${cut.length === 1 ? "was" : "were"} cut off when the recorder closed. Listen to check ${cut.length === 1 ? "it" : "them"}.`, "ok");
+    selected = competitors.find((c) => !c.scratched && !latestFor(c.key))?.key ?? competitors[0]?.key ?? null;
+  } catch {
+    notice("This browser can't save recordings on the device (private browsing?). Use a normal window.", "error");
+  }
+  if (!mimeType && typeof MediaRecorder === "undefined") notice("This browser can't record. Use Chrome or Edge on Windows, or Safari on an iPad.", "error");
+  await listMics().catch(() => {});
+  render();
+  showStorage();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/critique/sw.js", { scope: "/critique/" }).catch(() => {});
+  }
+})();

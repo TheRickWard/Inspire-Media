@@ -13,11 +13,11 @@ async function ImportProgram({ params }: { params: Promise<{ orgId: string; even
     <div className="space-y-6">
       <EventNav orgId={orgId} orgName={org.name} event={event} current="import" />
       <section className={card}>
-        <h2 className={`${h2} mb-3`}>Import a program from CSV</h2>
+        <h2 className={`${h2} mb-3`}>Import a Program from CSV</h2>
         <ProgramImporter eventId={eventId} programHref={`/org/${orgId}/events/${eventId}/program`} />
       </section>
       <section className={card}>
-        <h2 className={h2}>What the file needs</h2>
+        <h2 className={h2}>What the File Needs</h2>
         <p className="mt-1 text-sm text-slate-600">
           One row per item, in running order, with a header row. Save from Excel as &quot;CSV UTF-8&quot;.{" "}
           <a href="/samples/sample-program.csv" download className={link}>Download a sample file</a>.

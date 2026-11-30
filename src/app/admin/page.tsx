@@ -17,7 +17,7 @@ async function Admin() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className={h1}>Inspire Media admin</h1>
+        <h1 className={h1}>Inspire Media Admin</h1>
         <p className={muted}>Every organiser using the portal. Each organiser only sees their own competitions.</p>
       </div>
 
@@ -51,7 +51,7 @@ async function Admin() {
       </section>
 
       <section className={`${card} max-w-xl`}>
-        <h2 className={h2}>Add an organiser</h2>
+        <h2 className={h2}>Add an Organiser</h2>
         <p className={`${muted} mb-4`}>The owner must already have created an account with that email.</p>
         <ActionForm action={createOrganisation} submitLabel="Create organiser">
           <div>

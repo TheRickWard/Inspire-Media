@@ -157,3 +157,42 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 **Decision:** Each section's "Dancers per entry" (from–to) is the rule, and it is now checked for every entry. Sections with "group" or "troupe" in the name are set to at least 4 (existing sections were updated by the migration, and new ones default to 4; the organiser can still change a section by hand). Parents entering their saved dancers must tick enough dancers. Studio entries (studio name only) must now say how many dancers are in the entry for any section that isn't solo-or-any, and that number is checked against the section's limits; it's shown in the cart, on the receipt and in the entries report. A single dancer can't be put into a group or troupe section by mistake.
 **Why:** Rick asked (29 Nov) that groups and troupes have a minimum of 4 dancers, and that no solo competitor can enter a group or troupe section by mistake.
 **Note:** A studio's dancer count is what the studio types; there are no names behind it, so it can't be checked further. Organisers can see the count on each entry in the reports.
+
+## 2026-11-29 – Headings in title case
+**Decision:** Page and section headings, the competition tabs, the header links and the Inspire MediaPlay headings use title case: every word starts with a capital, except small joining words (a, an, and, as, at, but, by, for, from, in, of, on, or, the, to, with) unless they're the first word. Buttons and ordinary sentences stay as they are. Names typed in by organisers (competitions, sections) are shown as typed.
+**Why:** Rick asked (29 Nov) for all headings to start with a capital letter, except joining words such as "and" and "to".
+
+## 2026-11-29 – Copy a section to another competition
+**Decision:** Each section on the Sections & Sessions tab has a "Copy this section to" box listing the organisation's competitions (including this one). The copy keeps the name, genre, age group, fee, age limits and dancer limits, and starts with no section number, no session and no entries, so the organiser can then change it (for example, turn a solo section into a troupe version). Entries are never moved between competitions, because each payment and receipt belongs to one competition.
+**Why:** Rick asked (29 Nov) to move a section from one competition into another, and chose "copy" when asked.
+## 2026-11-29 – Printable program: company logo, section titles, item numbers, placings version
+**Decision:**
+- Each organisation can upload a company logo (PNG, JPG or WebP, up to 2 MB) on its organisation page. Only owners (and Inspire admin) can change it. It's printed at the top left of every page of the printable program, and is a public image because it's printed on the program.
+- Each section's title sits above its competitors. To keep the program short, each column holds at most 6 competitors (item number, then name); more go into further columns to the right (3 across, then wrapping below). A section is kept together on one page.
+- Printable programs show the competitor's name only (no studio column). A studio entry's competitor name is the studio name. The organiser's Program, Music and Critiques tabs still show studios.
+- Organisers get a second version, "Program with placings" (Reports tab, or the button on the program). It has a 1st, 2nd, 3rd, HC, HC line to fill in under every section. Competitors and visitors can't open it.
+**Why:** Rick asked (29 Nov).
+**Note:** Item numbers show "–" until items are numbered (Program tab, "Number items").
+
+## 2026-11-29 – Section sponsors ("Brought to you by")
+**Decision:** Each section can have an optional sponsor name and/or sponsor logo (Sections & Sessions tab, inside each section). When either is set, the printable programs show "Brought to you by" with the logo and name at the bottom right of that section, level with the last competitor when the right-hand column is free (otherwise just below the list), on one line. Sections with neither show nothing extra. Organisers and staff of the competition can change them. Sponsor logos are public images in the "logos" bucket. Copying a section doesn't copy its sponsor.
+**Why:** Rick asked (29 Nov); some sections will be sponsored.
+
+## 2026-11-29 – Print Program buttons on the Program page
+**Decision:** The organiser's Program page has a "Print Program" box with "Print program" and "Print program with placings". Each opens the printable program in a new tab and opens the print window straight away (`?print=1`), so it can be printed or saved as PDF.
+**Why:** Rick asked (29 Nov).
+
+## 2026-11-29 – Competitors can print the program for their competitions
+**Decision:** The competitor dashboard has a "Competition Programs" box listing only the competitions the person has entries in, each with "View program" and "Print program". The My Entries page also has a "Print program" button on each competition. Until the organiser turns on "Program details for competitors", it says the program isn't published yet.
+**Why:** Rick noticed competitors had no clear way to get the program (29 Nov).
+
+## 2026-11-29 – Program opens in its own tab
+**Decision:** Every link or button that opens the printable program (dashboard View program, competition page, organiser Details and Reports) opens it in a new browser tab, so the page you came from stays open.
+**Why:** Rick asked (29 Nov).
+## 2026-11-29 – Voice critique recorder (Inspire MediaCritique)
+**Decision:** Built like Inspire MediaPlay: an installable offline web app at /critique (plain files in public/critique, no sign-in, recordings kept on the device in IndexedDB, saved every second). It loads the existing "Download program CSV" (no new download), keeping only item numbers, names, sections, studios and sessions. Recordings come out as one zip named by item number ("12A - Jane Jones.webm"; iPads make .m4a) which the Critiques tab's bulk upload now opens directly. Only the newest recording per competitor is kept. An optional backup records the whole session alongside, saved separately ("Save backups"). Late competitors can be added in the recorder; ones without an item number are added on the portal with "Add critique".
+**Why:** Rick asked (29 Nov) for the critique recorder; he chose offline web apps for venue tools on 28 Nov.
+
+## 2026-11-29 – Critique scores are for organisers only
+**Decision:** Adjudicator scores are typed into the recorder and exported as Scores.csv in the zip. Competitors never see scores. Bringing them into the portal (new table, organiser-only) is a separate step.
+**Why:** Rick chose "Organisers only" (29 Nov).

@@ -41,14 +41,18 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
             </li>
           ))}
           <li className="flex flex-wrap items-center gap-3">
-            <Link href={`/events/${eventId}/program`} className={buttonSecondary}>Printable program</Link>
+            <Link href={`/events/${eventId}/program`} target="_blank" rel="noopener" className={buttonSecondary}>Printable program</Link>
             <span className="text-sm text-slate-600">Running order by session and section, to print or save as PDF</span>
+          </li>
+          <li className="flex flex-wrap items-center gap-3">
+            <Link href={`/events/${eventId}/program?placings=1`} target="_blank" rel="noopener" className={buttonSecondary}>Program with placings</Link>
+            <span className="text-sm text-slate-600">For organisers and adjudicators: the program with 1st, 2nd, 3rd, HC, HC to fill in under each section</span>
           </li>
         </ul>
       </section>
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-        <div className="p-5 pb-2"><h2 className={h2}>By section</h2></div>
+        <div className="p-5 pb-2"><h2 className={h2}>By Section</h2></div>
         {sections.length === 0 ? (
           <p className={`${muted} px-5 pb-5`}>No entries yet.</p>
         ) : (
@@ -81,7 +85,7 @@ async function Reports({ params }: { params: Promise<{ orgId: string; eventId: s
 
       <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div className="p-5 pb-2">
-          <h2 className={h2}>By studio</h2>
+          <h2 className={h2}>By Studio</h2>
           <p className={muted}>Fees are what was paid online; imported entries show $0.00. <Link href={`/org/${orgId}/events/${eventId}/payments`} className={link}>See payments</Link></p>
         </div>
         {studios.length === 0 ? (

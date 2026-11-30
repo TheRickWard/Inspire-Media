@@ -18,19 +18,19 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className={h1}>Privacy and terms</h1>
+        <h1 className={h1}>Privacy and Terms</h1>
         <p className={muted}>
           {business}{abn ? ` · ABN ${abn}` : ""} · Last updated {UPDATED}
         </p>
       </div>
 
       <section className={`${card} space-y-3 text-sm leading-relaxed text-slate-700`}>
-        <h2 className={h2}>Privacy policy</h2>
+        <h2 className={h2}>Privacy Policy</h2>
         <p>
           This portal is run by {business} (&quot;we&quot;) to manage dance competitions and eisteddfods. We follow the Australian Privacy Principles in the Privacy Act 1988 (Cth).
         </p>
 
-        <h3 className="font-semibold text-brand-ink">What we collect</h3>
+        <h3 className="font-semibold text-brand-ink">What We Collect</h3>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Your account:</strong> your name, email address and password (stored scrambled; we can&apos;t read it).</li>
           <li><strong>Dancers you add:</strong> name, date of birth and dance studio. Dates of birth are only used to check age groups.</li>
@@ -44,26 +44,26 @@ export default function PrivacyPage() {
           Dancers are usually children. Their details must be added by a parent, guardian or their dance studio with the parent&apos;s permission. We only collect what&apos;s needed to run the competition, and we never sell it or use it for advertising.
         </p>
 
-        <h3 className="font-semibold text-brand-ink">Who can see it</h3>
+        <h3 className="font-semibold text-brand-ink">Who Can See It</h3>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>The organiser of a competition you enter</strong> sees your entries, the dancers in them, your name and email (so they can contact you), payments and music for that competition only.</li>
           <li><strong>The public</strong> sees a published program: performer names, studio names and item numbers. Dates of birth are never shown publicly.</li>
           <li><strong>Our service providers</strong> who host the portal and process payments: Supabase (database and file storage), Vercel (website hosting), Square and PayPal (payments). Some of these may store data outside Australia.</li>
         </ul>
 
-        <h3 className="font-semibold text-brand-ink">How long we keep it</h3>
+        <h3 className="font-semibold text-brand-ink">How Long We Keep It</h3>
         <p>
           We keep entries, receipts and payment records for as long as Australian tax law requires (usually 5 years). Music files may be removed after the competition. You can delete dancers who have no paid entries yourself at any time.
         </p>
 
-        <h3 className="font-semibold text-brand-ink">Your choices</h3>
+        <h3 className="font-semibold text-brand-ink">Your Choices</h3>
         <p>
           You can ask to see, correct or delete your information, or make a privacy complaint, by emailing <Contact />. We&apos;ll reply within 30 days. If you&apos;re not happy with our answer you can contact the Office of the Australian Information Commissioner (oaic.gov.au).
         </p>
       </section>
 
       <section className={`${card} space-y-3 text-sm leading-relaxed text-slate-700`}>
-        <h2 className={h2}>Terms of use</h2>
+        <h2 className={h2}>Terms of Use</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Accounts:</strong> keep your password private. You&apos;re responsible for entries made from your account, and the details you give must be true (including dancers&apos; dates of birth).</li>
           <li><strong>Entries:</strong> each competition is run by its organiser, whose rules, age groups and closing dates apply. An entry is only confirmed once it&apos;s paid.</li>
