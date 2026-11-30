@@ -1,7 +1,7 @@
 {
-  "name": "Inspire MediaCritique",
-  "short_name": "Critique",
-  "description": "Inspire MediaCritique: offline voice critique recorder for adjudicators at Inspire competitions.",
+  "name": "Inspire MediaCritiques",
+  "short_name": "Critiques",
+  "description": "Inspire MediaCritiques: offline voice critique recorder for adjudicators at Inspire competitions.",
   "start_url": "/critique/index.html",
   "scope": "/critique/",
   "display": "standalone",
