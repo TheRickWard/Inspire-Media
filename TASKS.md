@@ -60,6 +60,8 @@
 
 ## Done
 
+- [x] 2026-11-30 – MediaCritiques layout: microphone, backup (centre) and adjudicator spread across the top; competitor list on the left reaching up to the top bar and scrolling on its own; smaller recorder box on the right
+
 - [x] 2026-11-29 – Inspire MediaPlay: "Sound output" picker (Windows, Edge/Chrome) remembered on the device; falls back to the default output if the chosen one is unplugged; iPad shows to use Control Centre
 - [x] 2026-11-30 – MediaCritiques recording checks: every critique is checked after Stop (plays back, right length, sound heard) and shows a green "Recording successful" or a red problem (also marked in the list); problems while recording (microphone unplugged, recorder stops, saving fails) are flagged straight away; a red flashing "Backup recording has stopped" banner with Restart backup if the backup stops, stops saving or was cut off when the recorder closed
 
