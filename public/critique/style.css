@@ -181,3 +181,27 @@ main { flex: 1; padding: 0 16px; }
   .row { grid-template-columns: 1fr auto; }
   .tools { grid-column: 1 / -1; justify-content: flex-end; }
 }
+
+.result { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.result.good { background: #e6f6ed; color: #0b5e33; border: 2px solid var(--green); }
+.result.bad { background: #fdecec; color: #8a1116; border: 2px solid var(--red); }
+.result.warn { background: #fff1d6; color: #8a4b00; border: 2px solid #f0b44c; }
+.result.busy { background: var(--soft); color: var(--muted); border: 2px solid var(--line); }
+.row.problem:not(.selected) { background: #fdecec; box-shadow: inset 4px 0 0 var(--red); }
+.row.problem .status { color: var(--red); }
+.backup-alert {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 0; padding: 12px 16px;
+  background: var(--red); color: #fff; font-weight: 600;
+  animation: alert-pulse 1.2s ease-in-out infinite alternate;
+}
+.backup-alert strong { font-size: 1.1rem; }
+.backup-alert span { flex: 1 1 240px; }
+.backup-alert .backup-alert-actions { flex: 0 0 auto; display: flex; gap: 8px; }
+.backup-alert .btn-danger { background: #fff; color: var(--red); border-color: #fff; }
+@keyframes alert-pulse { from { background: var(--red); } to { background: #a3141a; } }
+@media (prefers-reduced-motion: reduce) { .backup-alert { animation: none; } }
+.backup.failed { border: 2px solid var(--red); background: #fdecec; }
+.backup.failed .label { color: #a3141a; }
+.backup-alert[hidden], .result[hidden] { display: none; }

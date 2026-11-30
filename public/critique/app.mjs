@@ -127,6 +127,8 @@ async function startMic() {
     micLabel = track?.label || "Microphone";
     track?.addEventListener("ended", () => {
       notice("The microphone was disconnected. What was recorded so far is saved. Plug it back in and tap Start microphone.", "error");
+      if (critique) critique.problem = "The microphone was disconnected part-way through.";
+      if (backup) backupFailed("The microphone was disconnected, so the backup recording stopped.");
       stopRecorders();
       stopMic();
       render();
@@ -165,6 +167,7 @@ function drawMeter() {
   const bytes = new Uint8Array(analyser.fftSize);
   analyser.getByteTimeDomainData(bytes);
   const level = levelFromBytes(bytes);
+  for (const st of [critique, backup]) if (st && level > st.peak) st.peak = level;
   const bar = $("meterBar");
   bar.style.width = `${Math.round(level * 100)}%`;
   bar.className = level > 0.92 ? "loud" : level > 0.08 ? "good" : "";
@@ -185,9 +188,16 @@ function newRecorder(kind, key) {
     status: "recording",
     mic: micLabel,
   };
-  const state = { rec, recorder, seq: 0, started: performance.now(), saving: Promise.resolve() };
+  const state = { rec, recorder, seq: 0, started: performance.now(), lastData: performance.now(), peak: 0, problem: "", stopping: false, saving: Promise.resolve() };
+  const flag = (message) => {
+    if (!state.problem) state.problem = message;
+    if (kind === "backup") backupFailed(message);
+    else render();
+  };
+  state.flag = flag;
   recorder.ondataavailable = (ev) => {
     if (!ev.data || ev.data.size === 0) return;
+    state.lastData = performance.now();
     const seq = state.seq++;
     rec.size += ev.data.size;
     rec.durationMs = Math.round(performance.now() - state.started);
@@ -196,18 +206,22 @@ function newRecorder(kind, key) {
       t.objectStore("chunks").put({ recId: rec.id, seq, blob: ev.data });
       t.objectStore("recordings").put({ ...rec });
     })).catch(() => {
-      notice("This device is out of space, so recording can't be saved. Export and clear old recordings.", "error");
+      flag("This device ran out of space, so part of the recording couldn't be saved. Export and clear old recordings.");
     });
   };
   state.finished = new Promise((resolve) => {
-    recorder.onstop = () => resolve();
+    recorder.onstop = () => {
+      if (!state.stopping) flag(kind === "backup" ? "The backup recording stopped by itself." : "The recording stopped by itself.");
+      resolve();
+    };
   });
-  recorder.onerror = () => notice("Recording stopped because of a problem with the microphone. What was recorded so far is saved.", "error");
+  recorder.onerror = () => flag("The recorder hit a problem with the microphone. What was recorded so far is saved.");
   return state;
 }
 
 async function finish(state) {
   if (!state) return;
+  state.stopping = true;
   if (state.recorder.state !== "inactive") state.recorder.stop();
   await state.finished;
   await state.saving;
@@ -228,15 +242,16 @@ async function startCritique() {
   }
   confirmRerecord = false;
   if (!stream && !(await startMic())) return;
+  if (lastFailed?.key === c.key) lastFailed = null;
   try {
     critique = newRecorder("critique", c.key);
   } catch {
     notice("Couldn't start recording on this device.", "error");
     return;
   }
+  critique.recorder.start(1000);
   recordings.push(critique.rec);
   await putRecording({ ...critique.rec });
-  critique.recorder.start(1000);
   keepAwake(true);
   if (!timerHandle) timerHandle = setInterval(tick, 250);
   notice("");
@@ -249,7 +264,6 @@ async function stopCritique() {
   critique = null;
   await finish(state);
   if (!backup) keepAwake(false);
-  const c = byKey(state.rec.key);
   if (state.rec.size > 0) {
     // Keep only the newest recording for each competitor.
     for (const r of recordings.filter((x) => x.kind === "critique" && x.key === state.rec.key && x.id !== state.rec.id)) {
@@ -258,12 +272,18 @@ async function stopCritique() {
   }
   if (state.rec.size === 0) {
     await deleteRecording(state.rec.id);
-    notice("Nothing was recorded. Check the microphone level bar moves, then try again.", "error");
-  } else if (state.rec.size > MAX_UPLOAD_BYTES) {
-    notice(`Saved, but ${describe(c)} is over 20 MB, which is too big to upload to the portal. Keep critiques under about 40 minutes.`, "error");
-  } else {
-    notice(`Saved: ${describe(c)} (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+    lastFailed = { key: state.rec.key, message: state.problem || "Nothing was recorded. Check the microphone level bar moves, then record again." };
+    notice("");
+    render();
+    return;
   }
+  lastFailed = null;
+  checking = state.rec.id;
+  notice("");
+  render();
+  state.rec.check = await checkRecording(state);
+  checking = null;
+  await putRecording({ ...state.rec });
   render();
   $("scoreInput").focus({ preventScroll: true });
 }
@@ -274,10 +294,16 @@ async function toggleBackup() {
     backup = null;
     await finish(state);
     if (!critique) keepAwake(false);
-    notice(`Backup saved (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+    if (state.rec.size === 0) {
+      await deleteRecording(state.rec.id);
+      backupFailed("The backup recording didn't save anything. Check the microphone, then tap Start backup.");
+    } else if (!state.problem) {
+      notice(`Backup saved (${formatTime(state.rec.durationMs / 1000)}).`, "ok");
+    }
     render();
     return;
   }
+  backupAlert = "";
   if (!stream && !(await startMic())) return;
   try {
     backup = newRecorder("backup", null);
@@ -285,9 +311,9 @@ async function toggleBackup() {
     notice("Couldn't start the backup recording on this device.", "error");
     return;
   }
+  backup.recorder.start(5000);
   recordings.push(backup.rec);
   await putRecording({ ...backup.rec });
-  backup.recorder.start(5000);
   keepAwake(true);
   if (!timerHandle) timerHandle = setInterval(tick, 250);
   render();
@@ -305,7 +331,79 @@ async function keepAwake(on) {
   } catch { /* not supported or not allowed: fine */ }
 }
 
+// ---------- Checks ----------
+let lastFailed = null; // { key, message } when a recording saved nothing at all
+let checking = null; // id of the recording being checked
+let backupAlert = ""; // why the backup stopped (shown until the backup is restarted or dismissed)
+
+/** Big red warning that the backup recording has stopped. Recording what's left is still saved. */
+function backupFailed(message) {
+  backupAlert = message;
+  const state = backup;
+  if (state) {
+    if (!state.problem) state.problem = message;
+    backup = null;
+    finish(state).catch(() => {}).then(() => render());
+  }
+  render();
+  try { navigator.vibrate?.([300, 150, 300]); } catch { /* fine */ }
+}
+
+/**
+ * Check a finished critique: it opens and plays, it's about as long as it should be,
+ * and the microphone actually heard something. Returns { ok, message }.
+ */
+async function checkRecording(state) {
+  const rec = state.rec;
+  const seconds = rec.durationMs / 1000;
+  const problems = [];
+  if (state.problem) problems.push(state.problem);
+  if (state.peak < QUIET_LEVEL) problems.push("Hardly any sound was heard. Check the microphone is switched on and the level bar moves when you talk.");
+  if (seconds < 1) problems.push("The recording is less than a second long.");
+  try {
+    const blob = await recordingBlob(rec);
+    if (!blob.size) throw new Error("empty");
+    const played = await playableSeconds(blob, seconds);
+    if (played != null && played < seconds * 0.8 - 2) {
+      problems.push(`Part of the recording is missing (it plays for ${formatTime(played)} of ${formatTime(seconds)}).`);
+    }
+  } catch {
+    problems.push("The recording was saved but won't play back.");
+  }
+  if (rec.size > MAX_UPLOAD_BYTES) problems.push("It's over 20 MB, which is too big to upload to the portal. Keep critiques under about 40 minutes.");
+  return problems.length ? { ok: false, message: problems.join(" ") } : { ok: true, message: "" };
+}
+
+/** How long the recording plays for, by decoding it (null when too long to decode safely on an iPad). */
+async function playableSeconds(blob, expected) {
+  if (expected > 600) {
+    // Very long: just make sure it opens.
+    await new Promise((resolve, reject) => {
+      const a = new Audio();
+      const url = URL.createObjectURL(blob);
+      a.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(); };
+      a.onerror = () => { URL.revokeObjectURL(url); reject(new Error("unplayable")); };
+      a.preload = "metadata";
+      a.src = url;
+    });
+    return null;
+  }
+  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+  const buffer = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+  return buffer.duration;
+}
+
+const QUIET_LEVEL = 0.15; // meter level; normal talking reaches 0.3 or more
+
 function tick() {
+  const now = performance.now();
+  // Watch for recordings that have quietly stopped saving.
+  if (critique && !critique.problem && (critique.recorder.state !== "recording" || now - critique.lastData > 6000)) {
+    critique.flag("The recording stopped saving part-way through.");
+  }
+  if (backup && (backup.recorder.state !== "recording" || now - backup.lastData > 15000)) {
+    backupFailed(backup.recorder.state !== "recording" ? "The backup recording stopped by itself." : "The backup recording stopped saving.");
+  }
   if (critique) $("timer").textContent = formatTime((performance.now() - critique.started) / 1000);
   if (backup) $("backupStatus").textContent = `Recording backup: ${formatTime((performance.now() - backup.started) / 1000)}`;
   if (!critique && !backup) { clearInterval(timerHandle); timerHandle = 0; }
@@ -610,6 +708,37 @@ function render() {
   $("nowTitle").textContent = c ? describe(c) : has ? "Choose a competitor below" : "Load the program to start";
   $("nowDetail").textContent = c ? [c.section, c.studio && c.studio !== c.performer ? c.studio : ""].filter(Boolean).join(" · ") : "";
   if (!critique) $("timer").textContent = rec ? formatTime(rec.durationMs / 1000) : "0:00";
+  const result = $("result");
+  const failedHere = lastFailed && c && lastFailed.key === c.key;
+  if (critique && critique.problem) {
+    result.className = "result bad";
+    result.textContent = `✗ Problem: ${critique.problem}`;
+  } else if (critique) {
+    result.className = "result";
+    result.textContent = "";
+  } else if (failedHere) {
+    result.className = "result bad";
+    result.textContent = `✗ Recording failed. ${lastFailed.message}`;
+  } else if (rec && checking === rec.id) {
+    result.className = "result busy";
+    result.textContent = "Checking the recording…";
+  } else if (rec?.check?.ok) {
+    result.className = "result good";
+    result.textContent = `✓ Recording successful: ${formatTime(rec.durationMs / 1000)}, sound OK, saved on this device.`;
+  } else if (rec?.check) {
+    result.className = "result bad";
+    result.textContent = `✗ Recording problem. ${rec.check.message} Listen to it, and tap Record again if needed.`;
+  } else if (rec?.recovered) {
+    result.className = "result warn";
+    result.textContent = "This recording was cut off when the recorder closed and has been recovered. Listen to check it.";
+  } else {
+    result.className = "result";
+    result.textContent = "";
+  }
+  result.hidden = !result.textContent;
+  const alertBox = $("backupAlert");
+  alertBox.hidden = !backupAlert;
+  $("backupAlertText").textContent = backupAlert;
   $("recBtn").disabled = !c || !!critique;
   $("recBtn").textContent = confirmRerecord ? "Tap again to record over it" : rec ? "● Record again" : "● Record";
   $("recBtn").classList.toggle("confirm", confirmRerecord);
@@ -628,6 +757,7 @@ function render() {
   $("backupBtn").textContent = backup ? "Stop backup" : "Start backup";
   $("backupBtn").classList.toggle("btn-danger", !!backup);
   $("backupBox").classList.toggle("on", !!backup);
+  $("backupBox").classList.toggle("failed", !backup && !!backupAlert);
   $("backupExportBtn").disabled = !backups.length;
   $("backupFolderBtn").disabled = !backups.length;
   if (!backup) {
@@ -657,7 +787,8 @@ function render() {
   for (const x of list) {
     const r = latestFor(x.key);
     const li = document.createElement("li");
-    li.className = `row${x.key === selected ? " selected" : ""}${r ? " recorded" : ""}${x.scratched ? " scratched" : ""}${critique?.rec.key === x.key ? " recording" : ""}`;
+    const bad = (r?.check && !r.check.ok) || (lastFailed && lastFailed.key === x.key);
+    li.className = `row${x.key === selected ? " selected" : ""}${r ? " recorded" : ""}${bad ? " problem" : ""}${x.scratched ? " scratched" : ""}${critique?.rec.key === x.key ? " recording" : ""}`;
     li.dataset.key = x.key;
 
     const pick = document.createElement("button");
@@ -682,7 +813,7 @@ function render() {
 
     const status = document.createElement("span");
     status.className = "status";
-    status.textContent = critique?.rec.key === x.key ? "● Recording" : r ? `✓ ${formatTime(r.durationMs / 1000)}` : "";
+    status.textContent = critique?.rec.key === x.key ? "● Recording" : bad ? "✗ Problem" : r ? `✓ ${formatTime(r.durationMs / 1000)}` : "";
     if (x.score) {
       const s = document.createElement("span");
       s.className = "score";
@@ -736,6 +867,8 @@ $("nextBtn").onclick = selectNext;
 $("micBtn").onclick = startMic;
 $("micSelect").onchange = () => { localStorage.setItem("critique-mic", $("micSelect").value); if (stream) startMic(); };
 $("backupBtn").onclick = toggleBackup;
+$("backupAlertRestart").onclick = () => { if (!backup) toggleBackup(); };
+$("backupAlertDismiss").onclick = () => { backupAlert = ""; render(); };
 $("backupExportBtn").onclick = exportBackups;
 $("backupFolderBtn").onclick = saveBackupsToFolder;
 $("folderBtn").onclick = saveCritiquesToFolder;
@@ -774,6 +907,9 @@ document.addEventListener("keydown", (e) => {
       r.status = "saved";
       r.recovered = true;
       await putRecording(r);
+    }
+    if (cut.some((r) => r.kind === "backup")) {
+      backupAlert = "The backup recording stopped when the recorder closed. What was recorded is saved. Tap Start backup to carry on.";
     }
     if (cut.length) notice(`Recovered ${cut.length} recording${cut.length === 1 ? "" : "s"} that ${cut.length === 1 ? "was" : "were"} cut off when the recorder closed. Listen to check ${cut.length === 1 ? "it" : "them"}.`, "ok");
     selected = competitors.find((c) => !c.scratched && !latestFor(c.key))?.key ?? competitors[0]?.key ?? null;
