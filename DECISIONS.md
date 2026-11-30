@@ -185,3 +185,10 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-29 – Program opens in its own tab
 **Decision:** Every link or button that opens the printable program (dashboard View program, competition page, organiser Details and Reports) opens it in a new browser tab, so the page you came from stays open.
 **Why:** Rick asked (29 Nov).
+## 2026-11-29 – Voice critique recorder (Inspire MediaCritique)
+**Decision:** Built like Inspire MediaPlay: an installable offline web app at /critique (plain files in public/critique, no sign-in, recordings kept on the device in IndexedDB, saved every second). It loads the existing "Download program CSV" (no new download), keeping only item numbers, names, sections, studios and sessions. Recordings come out as one zip named by item number ("12A - Jane Jones.webm"; iPads make .m4a) which the Critiques tab's bulk upload now opens directly. Only the newest recording per competitor is kept. An optional backup records the whole session alongside, saved separately ("Save backups"). Late competitors can be added in the recorder; ones without an item number are added on the portal with "Add critique".
+**Why:** Rick asked (29 Nov) for the critique recorder; he chose offline web apps for venue tools on 28 Nov.
+
+## 2026-11-29 – Critique scores are for organisers only
+**Decision:** Adjudicator scores are typed into the recorder and exported as Scores.csv in the zip. Competitors never see scores. Bringing them into the portal (new table, organiser-only) is a separate step.
+**Why:** Rick chose "Organisers only" (29 Nov).

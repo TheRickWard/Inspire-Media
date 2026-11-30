@@ -74,3 +74,54 @@ export function buildZip(files: ZipFile[], now = new Date()): Uint8Array[] {
   end.setUint32(16, offset, true);
   return [...chunks, ...central, new Uint8Array(end.buffer)];
 }
+
+/**
+ * Read files out of a zip in the browser (for example the critique recorder's
+ * "Export recordings" zip). Handles zips that aren't compressed and ones made by
+ * Windows or a Mac (compressed), using the browser's built-in decompression.
+ * Only files whose name passes `keep` are unpacked. Folder names are dropped.
+ */
+export async function readZip(file: Blob, keep: (name: string) => boolean): Promise<{ name: string; blob: Blob }[]> {
+  const size = file.size;
+  if (size < 22) throw new Error("This doesn't look like a zip file.");
+  const tailStart = Math.max(0, size - 65_557);
+  const tail = new DataView(await file.slice(tailStart, size).arrayBuffer());
+  let eocd = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) {
+    if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error("This doesn't look like a zip file, or it didn't finish downloading.");
+  const count = tail.getUint16(eocd + 10, true);
+  const cdSize = tail.getUint32(eocd + 12, true);
+  const cdOffset = tail.getUint32(eocd + 16, true);
+  if (count === 0xffff || cdOffset === 0xffffffff) throw new Error("This zip is too big to read (over 4 GB).");
+  const cd = new DataView(await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
+  const utf8 = new TextDecoder("utf-8");
+  const out: { name: string; blob: Blob }[] = [];
+  let p = 0;
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > cd.byteLength || cd.getUint32(p, true) !== 0x02014b50) throw new Error("This zip file is damaged.");
+    const method = cd.getUint16(p + 10, true);
+    const compSize = cd.getUint32(p + 20, true);
+    const nameLen = cd.getUint16(p + 28, true);
+    const extraLen = cd.getUint16(p + 30, true);
+    const commentLen = cd.getUint16(p + 32, true);
+    const localOffset = cd.getUint32(p + 42, true);
+    const fullName = utf8.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    const name = fullName.split("/").pop() ?? fullName;
+    if (fullName.endsWith("/") || fullName.includes("__MACOSX/") || name.startsWith(".") || !keep(name)) continue;
+
+    const local = new DataView(await file.slice(localOffset, localOffset + 30).arrayBuffer());
+    if (local.getUint32(0, true) !== 0x04034b50) throw new Error("This zip file is damaged.");
+    const dataStart = localOffset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
+    const raw = file.slice(dataStart, dataStart + compSize);
+    let blob: Blob;
+    if (method === 0) blob = raw;
+    else if (method === 8 && typeof DecompressionStream !== "undefined") {
+      blob = await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    } else throw new Error(`Can't unpack "${name}" from this zip. Unzip it first, then choose the recordings instead.`);
+    out.push({ name, blob });
+  }
+  return out;
+}
