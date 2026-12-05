@@ -44,7 +44,15 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
     contactEmails([...new Set(missing.flatMap((r) => (r.entered_by ? [r.entered_by] : [])))]),
   ]);
   const sessionsWithMusic = (sessions ?? []).filter((s) => withMusic.some((r) => r.sections?.session_id === s.id));
-  const daysWithMusic = [...new Set(sessionsWithMusic.flatMap((s) => (s.session_date ? [s.session_date] : [])))].sort();
+  // Every competition day (from the sessions' dates), with how many songs are in it so far.
+  const sessionDay = new Map((sessions ?? []).map((s) => [s.id, s.session_date] as const));
+  const dayOf = (r: (typeof rows)[number]) => (r.sections?.session_id ? sessionDay.get(r.sections.session_id) ?? null : null);
+  const days = [...new Set((sessions ?? []).flatMap((s) => (s.session_date ? [s.session_date] : [])))].sort().map((d) => ({
+    date: d,
+    songs: withMusic.filter((r) => dayOf(r) === d).length,
+    items: rows.filter((r) => dayOf(r) === d).length,
+  }));
+  const songsWithoutDay = withMusic.filter((r) => !dayOf(r)).length;
 
   return (
     <div className="space-y-6">
@@ -62,24 +70,46 @@ async function Music({ params }: { params: Promise<{ orgId: string; eventId: str
           One zip file, in running order. Files are named competitor, section, then music title (if there is one), with the running-order number first so they sort like the program: <span className="font-mono text-xs">003 - Jane Jones - Junior Jazz Solo - Shake It Off.mp3</span>. Large events can take a few minutes; keep this page open until it saves.
         </p>
         <MusicDownload eventId={eventId} sessionId={null} label="Download all music" zipName={zipName(event.name, "")} className={button} />
-        {daysWithMusic.length > 1 && (
-          <div className="space-y-2 border-t border-slate-100 pt-3">
-            <p className={muted}>Or one day at a time (every session that day, in item order):</p>
-            <div className="flex flex-wrap gap-2">
-              {daysWithMusic.map((d) => (
-                <MusicDownload
-                  key={d}
-                  eventId={eventId}
-                  sessionId={null}
-                  day={d}
-                  label={formatDayName(d)}
-                  zipName={zipName(event.name, formatDayName(d))}
-                  className={buttonSmall}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <div className="space-y-2 border-t border-slate-100 pt-3">
+          <h3 className="font-semibold text-brand-ink">Download by Competition Day</h3>
+          {days.length === 0 ? (
+            <p className="text-sm text-slate-600">
+              To download one day at a time, give each session a day on the{" "}
+              <a href={`/org/${orgId}/events/${eventId}/sections`} className={link}>Sections &amp; Sessions</a> tab, then put sections in those sessions.
+            </p>
+          ) : (
+            <>
+              <p className={muted}>Each day&apos;s music in item order, every session that day.</p>
+              <ul className="divide-y divide-slate-100">
+                {days.map((d) => (
+                  <li key={d.date} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                    <div>
+                      <p className="font-medium">{formatDayName(d.date)}</p>
+                      <p className={muted}>{d.songs} of {d.items} {d.items === 1 ? "item has" : "items have"} music</p>
+                    </div>
+                    {d.songs > 0 ? (
+                      <MusicDownload
+                        eventId={eventId}
+                        sessionId={null}
+                        day={d.date}
+                        label={`Download ${formatDayName(d.date)}`}
+                        zipName={zipName(event.name, formatDayName(d.date))}
+                        className={buttonSmall}
+                      />
+                    ) : (
+                      <span className={muted}>No music yet</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {songsWithoutDay > 0 && (
+                <p className="text-sm text-amber-700">
+                  {songsWithoutDay} {songsWithoutDay === 1 ? "song is" : "songs are"} in sections without a session day, so {songsWithoutDay === 1 ? "it's" : "they're"} only in &quot;Download all music&quot;.
+                </p>
+              )}
+            </>
+          )}
+        </div>
         {sessionsWithMusic.length > 1 && (
           <div className="space-y-2 border-t border-slate-100 pt-3">
             <p className={muted}>Or one session at a time:</p>
