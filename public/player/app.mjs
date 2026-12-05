@@ -296,6 +296,74 @@ function setupAudio() {
     gain = null;
   }
   applyVolume();
+  applyOutput();
+}
+
+// ---------- Sound output (Windows: Edge/Chrome) ----------
+// The music goes through the browser's audio engine (for the volume control),
+// so the output is set on that engine. iPads don't allow choosing here:
+// there it's picked in Control Centre.
+const canChooseOutput = !!(window.AudioContext && "setSinkId" in AudioContext.prototype && navigator.mediaDevices?.enumerateDevices);
+let outputId = "";
+try { outputId = localStorage.getItem("soundDeskOutput") ?? ""; } catch { /* ignore */ }
+
+async function listOutputs() {
+  if (!canChooseOutput) return;
+  let devices = [];
+  try { devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audiooutput" && d.deviceId !== "default" && d.deviceId !== "communications"); } catch { /* ignore */ }
+  const sel = $("output");
+  const unnamed = devices.length > 0 && devices.every((d) => !d.label);
+  sel.replaceChildren(new Option("Computer's default output", ""));
+  devices.forEach((d, i) => sel.append(new Option(d.label || `Sound output ${i + 1}`, d.deviceId)));
+  const missing = outputId && !devices.some((d) => d.deviceId === outputId);
+  if (missing && devices.length && !unnamed) {
+    sel.append(new Option("Chosen output (not connected)", outputId));
+  }
+  sel.value = outputId;
+  $("outputNames").hidden = !unnamed;
+  const note = $("outputNote");
+  note.hidden = !(unnamed || missing);
+  note.textContent = missing
+    ? "The chosen output isn't connected, so music plays through the computer's default output."
+    : unnamed ? "Press \u201cShow device names\u201d to see which output is which." : "";
+}
+async function applyOutput() {
+  if (!canChooseOutput || !audioCtx) return;
+  try {
+    await audioCtx.setSinkId(outputId || "");
+  } catch {
+    try { await audioCtx.setSinkId(""); } catch { /* ignore */ }
+    if (outputId) notice("Couldn't use the chosen sound output, so music is playing through the computer's default output.", "error");
+  }
+}
+if (canChooseOutput) {
+  $("output").addEventListener("change", async () => {
+    outputId = $("output").value;
+    try { localStorage.setItem("soundDeskOutput", outputId); } catch { /* ignore */ }
+    setupAudio();
+    await applyOutput();
+    notice(`Sound output: ${$("output").selectedOptions[0]?.text ?? "default"}.`, "ok");
+  });
+  // Browsers only show device names after the page has been allowed to use a
+  // microphone once. Nothing is recorded: the microphone is closed straight away.
+  $("outputNames").addEventListener("click", async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      notice("Device names stay hidden unless the microphone permission is allowed. You can still pick an output from the list.", "error");
+    }
+    listOutputs();
+  });
+  navigator.mediaDevices.addEventListener?.("devicechange", () => { listOutputs(); applyOutput(); });
+} else {
+  $("output").disabled = true;
+  $("output").replaceChildren(new Option("Set in the device's own settings", ""));
+  const note = $("outputNote");
+  note.hidden = false;
+  note.textContent = /iPad|iPhone|Macintosh/.test(navigator.userAgent) && "ontouchend" in document
+    ? "On iPad, choose the output in Control Centre (the AirPlay button on the music controls)."
+    : "This browser can't choose the output. Use Edge or Chrome, or change it in the computer's sound settings.";
 }
 function applyVolume() {
   const v = Number($("volume").value);
@@ -674,6 +742,7 @@ window.addEventListener("beforeunload", (e) => { if (current) e.preventDefault()
     localStorage.removeItem("soundDeskTimeLimit"); // from an earlier version
   } catch { /* ignore */ }
   applyVolume();
+  listOutputs();
   showOnline();
   try {
     const saved = await loadSaved();

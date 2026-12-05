@@ -149,6 +149,10 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 **Why:** Rick asked (29 Nov) to leave sections unnumbered and keep days and times private until after entries close, and to download music per day with item numbers in order.
 **Note:** This hides the details on the website's pages; the numbers aren't secret in the database (anyone could still see them by querying the public data directly). That's fine for "not final yet" information.
 
+## 2026-11-29 – Inspire MediaPlay: choosing the sound output
+**Decision:** A "Sound output" list above the volume lets the sound desk pick where the music plays (e.g. a USB sound card or the desk's input) in Edge or Chrome on Windows. The choice is remembered on the device. If it's unplugged, music plays through the computer's default output and a note says so. Browsers only show device names after the page has been allowed to use a microphone once, so a "Show device names" button asks for that permission and closes the microphone straight away (nothing is recorded). iPads can't choose an output from a web page, so on iPad the list says to use Control Centre.
+**Why:** Rick asked for the option to choose the audio output (29 Nov).
+
 ## 2026-11-29 – Groups and troupes need at least 4 dancers
 **Decision:** Each section's "Dancers per entry" (from–to) is the rule, and it is now checked for every entry. Sections with "group" or "troupe" in the name are set to at least 4 (existing sections were updated by the migration, and new ones default to 4; the organiser can still change a section by hand). Parents entering their saved dancers must tick enough dancers. Studio entries (studio name only) must now say how many dancers are in the entry for any section that isn't solo-or-any, and that number is checked against the section's limits; it's shown in the cart, on the receipt and in the entries report. A single dancer can't be put into a group or troupe section by mistake.
 **Why:** Rick asked (29 Nov) that groups and troupes have a minimum of 4 dancers, and that no solo competitor can enter a group or troupe section by mistake.
