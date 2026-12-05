@@ -17,6 +17,22 @@
   color-scheme: light;
 }
 
+/* Rick (5 Dec): all portal text 1.5 times larger on screen (1.25 on phones) so it's easier to read.
+   Everything is sized from this, so spacing grows with the text. Printing stays normal size. */
+html {
+  font-size: 125%; /* phones: 1.25x, so pages still fit a small screen */
+}
+@media (min-width: 640px) {
+  html {
+    font-size: 150%;
+  }
+}
+@media print {
+  html {
+    font-size: 100%;
+  }
+}
+
 body {
   background: #f8fafc;
   color: var(--color-brand-ink);
