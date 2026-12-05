@@ -216,3 +216,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-12-05 – Music download by competition day, always shown
 **Decision:** The Music tab always has a "Download by Competition Day" list: every day that has a session, how many items have music, and a download button for that day (in item order, all sessions that day). Before, day buttons only appeared when two or more days already had music. If no session has a day, it explains how to set one. Songs in sections without a session day are counted and only included in "Download all music".
 **Why:** Rick asked to download music by specific event day (5 Dec).
+
+## 2026-12-05 – Bigger text across the portal
+**Decision:** All portal pages are 1.5 times larger on computers and tablets, and 1.25 times larger on phones (1.5 made phone pages too cramped). Spacing grows with the text. Printing (programs, receipts) stays normal size. The MediaPlay and MediaCritiques venue apps are not changed.
+**Why:** Rick asked for all text 1.5 times larger, to make it easier to read (5 Dec).
