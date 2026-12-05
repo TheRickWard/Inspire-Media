@@ -212,3 +212,7 @@ A USB song shows in its own small player (progress, Pause, Stop, Back to start) 
 ## 2026-11-30 – MediaCritiques backup: new file every 4 hours
 **Decision:** While the backup is running, every 4 hours it starts a new file: the next file starts recording first, then the previous one is closed, saved on the device and (if a storage folder is in use) written into the folder, so there's no gap. The backup box shows a green "New backup file N started at <time>…" note and the status line says which file is recording. The watchdog doesn't count the changeover as a failure.
 **Why:** Rick asked (30 Nov), to keep backup files a manageable size over a long competition day.
+
+## 2026-12-05 – Music download by competition day, always shown
+**Decision:** The Music tab always has a "Download by Competition Day" list: every day that has a session, how many items have music, and a download button for that day (in item order, all sessions that day). Before, day buttons only appeared when two or more days already had music. If no session has a day, it explains how to set one. Songs in sections without a session day are counted and only included in "Download all music".
+**Why:** Rick asked to download music by specific event day (5 Dec).
